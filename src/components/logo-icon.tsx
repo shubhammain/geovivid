@@ -1,17 +1,13 @@
 /* eslint-disable @next/next/no-img-element */
-import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 export function LogoIcon({ className }: { className?: string }) {
   return (
     <div className={cn("relative h-full w-full", className)}>
-      <Image
+      <img
         src="/Geovividtext.png"
         alt="GeoVivid Logo"
-        fill
-        sizes="100vw"
-        priority
-        unoptimized        // serve PNG directly, no Next optimization
+        className="h-full w-full object-contain"
         style={{ objectFit: "contain" }}
       />
     </div>
