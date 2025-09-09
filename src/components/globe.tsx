@@ -31,6 +31,9 @@ export function Globe({
   const containerRef = useRef<HTMLDivElement>(null);
   const [dimensions, setDimensions] = useState<{ width: number; height: number } | null>(null);
 
+  // NEW: claimed India boundary state
+  const [indiaClaimed, setIndiaClaimed] = useState<PolygonFeature[]>([]);
+
   useEffect(() => {
     const handleResize = () => {
       if (containerRef.current) {
@@ -59,6 +62,26 @@ export function Globe({
     }
   }, [autoRotate]);
 
+  // NEW: fetch India claimed boundary (GeoJSON Feature or FeatureCollection)
+  useEffect(() => {
+    fetch('/geo/india_claimed.geojson', { cache: 'force-cache' })
+      .then(r => r.json())
+      .then((fc) => {
+        const feats = fc.type === 'FeatureCollection' ? fc.features : [fc];
+        // Optional styling for globe.gl
+        const styled = feats.map((f: any) => ({
+          ...f,
+          fillColor: 'rgba(26,77,46,0.25)',   // matches your theme
+          altitude: 0.005,
+          properties: { name: 'India (claimed)', ...(f.properties || {}) }
+        }));
+        setIndiaClaimed(styled);
+      })
+      .catch(() => {
+        // silently ignore if file missing
+        setIndiaClaimed([]);
+      });
+  }, []);
 
   const stroke = () => '#1A4D2E';
   const fill = (f: PolygonFeature) => f.fillColor ?? 'rgba(26,77,46,0.25)';
@@ -72,7 +95,13 @@ export function Globe({
         return '#4682B4';
     }
   }, [globeStyle]);
-  
+
+  // Merge your incoming polygons with India claimed boundary
+  const mergedPolys = useMemo(
+    () => [...indiaClaimed, ...polygons],
+    [indiaClaimed, polygons]
+  );
+
   return (
     <div
       ref={containerRef}
@@ -89,9 +118,11 @@ export function Globe({
         atmosphereColor={atmosphereColor}
         atmosphereAltitude={0.25}
 
+        // polygon click stays the same
         onPolygonClick={onClick}
 
-        polygonsData={polygons}
+        // IMPORTANT: use the claimed boundary feature(s)
+        polygonsData={mergedPolys}
         polygonStrokeColor={stroke}
         polygonCapColor={fill}
         polygonSideColor={() => 'rgba(0,0,0,0)'}
