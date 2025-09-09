@@ -49,7 +49,7 @@ Please provide a maximum of 10 data sources. For each source, include:
 3.  **url**: The direct, functioning URL to access the data.
 4.  **category**: A relevant category like "National Portal", "Boundaries", "Elevation", "Environment", "Infrastructure", or "Demographics".
 
-Focus on official government portals, reputable international organizations (like the UN or World Bank), and widely recognized open data projects (like OpenStreetMap). Avoid obscure or unreliable sources.
+Focus on official government portals, reputable international organizations (like the UN or World Bank), and widely recognized open data projects (like OpenStreetMap). Avoid obscure or unreliable sources. Ensure the URLs are valid and lead directly to the data source if possible.
 `,
 });
 

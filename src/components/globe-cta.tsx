@@ -13,7 +13,7 @@ import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { ScrollArea } from './ui/scroll-area';
-import { Loader2, Database, Map, LinkIcon } from 'lucide-react';
+import { Loader2, LinkIcon } from 'lucide-react';
 
 type GisDataResult = {
   country: string;
@@ -53,8 +53,10 @@ export function GlobeCta() {
   const handleGlobeClick = async (lat: number, lon: number) => {
     setError(null);
     setResult(null);
+    setClickedCountry(null);
     setClickedCoords([lat, lon]);
     setSheetOpen(true);
+    
     startTransition(async () => {
       const country = await fetchCountryFromCoords(lat, lon);
       if (country) {
@@ -84,7 +86,11 @@ export function GlobeCta() {
               <SheetTitle className="text-2xl">
                 Open GIS Data Explorer
               </SheetTitle>
-              {isPending && clickedCountry && <SheetDescription>Fetching data for {clickedCountry}...</SheetDescription>}
+              {isPending && !result && (
+                <SheetDescription>
+                  {clickedCountry ? `Fetching data for ${clickedCountry}...` : 'Identifying location...'}
+                </SheetDescription>
+              )}
               {result && <SheetDescription>Showing top open data sources for {result.country}.</SheetDescription>}
             </SheetHeader>
             <div className="py-6">
@@ -94,7 +100,7 @@ export function GlobeCta() {
                   <p className="text-muted-foreground">Searching for datasets...</p>
                 </div>
               )}
-              {error && (
+              {error && !isPending && (
                 <Alert variant="destructive">
                   <AlertTitle>Error</AlertTitle>
                   <AlertDescription>{error}</AlertDescription>
