@@ -1,5 +1,5 @@
 'use client';
-import { useState, useTransition, useCallback, useEffect } from 'react';
+import { useState, useTransition, useCallback, useEffect, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import { getGisDataAction } from '@/app/actions';
 import {
