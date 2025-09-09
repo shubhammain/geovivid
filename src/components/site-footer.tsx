@@ -10,7 +10,7 @@ export function SiteFooter() {
             <LogoIcon className="h-full" />
           </div>
           <p className="text-center text-sm leading-loose text-muted-foreground md:text-left">
-            &copy; {currentYear} GeoVivid.Solutions. All rights reserved.
+            &copy; {currentYear} Geovivid Solutions Pvt. Ltd. All rights reserved.
           </p>
         </div>
       </div>
