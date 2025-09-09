@@ -1,6 +1,5 @@
-
 'use client';
-import { useState, useTransition, useCallback, useEffect } from 'react';
+import { useState, useTransition, useCallback, useEffect, useMemo } from 'react';
 import { GlobeWithPolygons, type PolygonFeature } from './globe';
 import { getGisDataAction } from '@/app/actions';
 import {
