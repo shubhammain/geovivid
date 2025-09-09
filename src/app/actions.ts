@@ -4,7 +4,7 @@ import { getSolutionDetails, GetSolutionDetailsInput } from '@/ai/flows/get-solu
 import { z } from 'zod';
 import { Resend } from 'resend';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+// NOTE: The Resend client is initialized conditionally inside the action.
 
 export async function getSolutionDetailsAction(input: GetSolutionDetailsInput) {
   try {
@@ -34,14 +34,16 @@ export async function submitContactFormAction(formData: FormData) {
   if (!parsed.success) {
     return { success: false, error: 'Invalid form data.', fieldErrors: parsed.error.flatten().fieldErrors };
   }
+  
+  if (!process.env.RESEND_API_KEY || !process.env.CONTACT_EMAIL || !process.env.RESEND_DOMAIN) {
+      console.error("Missing Resend environment variables. Please set RESEND_API_KEY, CONTACT_EMAIL, and RESEND_DOMAIN.");
+      return { success: false, error: 'Server configuration error. Could not send email.' };
+  }
 
   const { name, email, company, message } = parsed.data;
+  const resend = new Resend(process.env.RESEND_API_KEY);
 
   try {
-    if (!process.env.RESEND_API_KEY || !process.env.CONTACT_EMAIL) {
-        console.error("Missing RESEND_API_KEY or CONTACT_EMAIL environment variables.");
-        return { success: false, error: 'Server configuration error. Could not send email.' };
-    }
     await resend.emails.send({
       from: `GeoVivid Contact Form <noreply@${process.env.RESEND_DOMAIN}>`,
       to: process.env.CONTACT_EMAIL,

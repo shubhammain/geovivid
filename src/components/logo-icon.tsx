@@ -1,12 +1,13 @@
 import { cn } from "@/lib/utils";
 import Image from "next/image";
-import Logo from '../../public/logo.png';
 
 export function LogoIcon({ className }: { className?: string }) {
   return (
     <Image
-      src={Logo}
+      src="https://placehold.co/200x50/1A4D2E/FFFFFF?text=GeoVivid&font=spacemono"
       alt="GeoVivid Solutions Logo"
+      width={200}
+      height={50}
       className={cn("w-auto", className)}
       priority
     />
