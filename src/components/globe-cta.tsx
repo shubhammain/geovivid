@@ -26,6 +26,7 @@ import { Label } from './ui/label';
 import { Switch } from './ui/switch';
 import { RadioGroup, RadioGroupItem } from './ui/radio-group';
 import type { PolygonFeature } from './globe';
+import { useTheme } from 'next-themes';
 
 const Globe = dynamic(() => import('./globe').then(m => m.Globe), {
   ssr: false,
@@ -55,10 +56,17 @@ export function GlobeCta() {
   const [isHovering, setHovering] = useState(false);
   const [countryPolygons, setCountryPolygons] = useState<PolygonFeature[]>([]);
   const [highlightedFeature, setHighlightedFeature] = useState<PolygonFeature | null>(null);
+  const { theme } = useTheme();
 
   // Globe settings
   const [globeStyle, setGlobeStyle] = useState<GlobeStyle>('dark');
   const [autoRotate, setAutoRotate] = useState(true);
+
+  useEffect(() => {
+    // Set globe style based on theme
+    setGlobeStyle(theme === 'dark' ? 'dark' : 'day');
+  }, [theme]);
+
 
   useEffect(() => {
     fetch(
