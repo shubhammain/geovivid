@@ -12,7 +12,6 @@ export function Globe({
   markers?: { location: [number, number]; size: number }[];
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const globeRef = useRef<any>(null);
   const pointerInteracting = useRef<number | null>(null);
   const pointerInteractionMovement = useRef(0);
   const [{ r }, api] = useSpring(() => ({
@@ -25,49 +24,15 @@ export function Globe({
     },
   }));
 
-  const handleCanvasPointerDown = (e: PointerEvent) => {
-    pointerInteracting.current = e.clientX - pointerInteractionMovement.current;
-    canvasRef.current!.style.cursor = 'grabbing';
-  };
-
-  const handleCanvasPointerUp = (e: PointerEvent) => {
-    if (pointerInteracting.current !== null) {
-      // This is a click event if the mouse didn't move much
-      if (Math.abs(pointerInteractionMovement.current) < 5) {
-        if (onGlobeClick && globeRef.current) {
-            const rect = canvasRef.current!.getBoundingClientRect();
-            // Pass coordinates relative to the canvas
-            const [lat, lon] = globeRef.current.getCoords(e.clientX - rect.left, e.clientY - rect.top) || [];
-             if (lat !== undefined && lon !== undefined) {
-               onGlobeClick(lat, lon);
-            }
-        }
-      }
-    }
-    pointerInteracting.current = null;
-    canvasRef.current!.style.cursor = 'grab';
-    pointerInteractionMovement.current = 0;
-  };
-
-  const handleCanvasPointerOut = () => {
-    pointerInteracting.current = null;
-    canvasRef.current!.style.cursor = 'grab';
-  };
-
-  const handleCanvasMouseMove = (e: MouseEvent) => {
-    if (pointerInteracting.current !== null) {
-      const delta = e.clientX - pointerInteracting.current;
-      pointerInteractionMovement.current = delta;
-      api.start({
-        r: delta / 200,
-      });
-    }
-  };
-
   useEffect(() => {
     let phi = 0;
     let width = 0;
-    const onResize = () => canvasRef.current && (width = canvasRef.current.offsetWidth);
+
+    const onResize = () => {
+      if (canvasRef.current) {
+        width = canvasRef.current.offsetWidth;
+      }
+    };
     window.addEventListener('resize', onResize);
     onResize();
 
@@ -95,9 +60,38 @@ export function Globe({
         state.width = width * 2;
         state.height = width * 2;
       },
+      onPointerDown: (e: PointerEvent) => {
+        if (canvasRef.current) {
+            pointerInteracting.current =
+            e.clientX - pointerInteractionMovement.current;
+            canvasRef.current.style.cursor = 'grabbing';
+        }
+      },
+      onPointerUp: (e: PointerEvent, coords: [number, number] | null) => {
+        if (canvasRef.current) {
+            pointerInteracting.current = null;
+            canvasRef.current.style.cursor = 'grab';
+        }
+        if (coords && onGlobeClick && Math.abs(pointerInteractionMovement.current) < 5) {
+            onGlobeClick(coords[0], coords[1]);
+        }
+      },
+      onPointerOut: () => {
+          if(canvasRef.current) {
+            pointerInteracting.current = null;
+            canvasRef.current.style.cursor = 'grab';
+          }
+      },
+      onPointerMove: (e: PointerEvent) => {
+        if (pointerInteracting.current !== null && canvasRef.current) {
+          const delta = e.clientX - pointerInteracting.current;
+          pointerInteractionMovement.current = delta;
+          api.start({
+            r: delta / 200,
+          });
+        }
+      },
     });
-
-    globeRef.current = globe;
 
     setTimeout(() => (canvasRef.current!.style.opacity = '1'));
 
@@ -105,24 +99,7 @@ export function Globe({
       globe.destroy();
       window.removeEventListener('resize', onResize);
     };
-  }, [api, markers]);
-
-
-  useEffect(() => {
-      const canvas = canvasRef.current;
-      if (canvas) {
-        canvas.addEventListener('pointerdown', handleCanvasPointerDown as EventListener);
-        canvas.addEventListener('pointerup', handleCanvasPointerUp as EventListener);
-        canvas.addEventListener('pointerout', handleCanvasPointerOut as EventListener);
-        canvas.addEventListener('mousemove', handleCanvasMouseMove as EventListener);
-        return () => {
-            canvas.removeEventListener('pointerdown', handleCanvasPointerDown as EventListener);
-            canvas.removeEventListener('pointerup', handleCanvasPointerUp as EventListener);
-            canvas.removeEventListener('pointerout', handleCanvasPointerOut as EventListener);
-            canvas.removeEventListener('mousemove', handleCanvasMouseMove as EventListener);
-        };
-      }
-  }, [onGlobeClick]);
+  }, [api, markers, onGlobeClick, r]);
 
   return (
     <div className="absolute inset-0 mx-auto aspect-square h-full max-h-[1000px] max-w-[1000px]">
