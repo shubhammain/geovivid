@@ -10,11 +10,10 @@ export type PolygonFeature = Polygon & {
   altitude?: number;
 };
 
-const globeStyles: Record<GlobeStyle, string> = {
+const globeStyles: Record<Exclude<GlobeStyle, 'light'>, string> = {
   day: '//unpkg.com/three-globe/example/img/earth-day.jpg',
   dark: '//unpkg.com/three-globe/example/img/earth-dark.jpg',
   satellite: '//unpkg.com/three-globe/example/img/earth-blue-marble.jpg',
-  light: '//unpkg.com/three-globe/example/img/earth-political.jpg', 
 };
 
 export function Globe({
@@ -69,20 +68,11 @@ export function Globe({
     switch (globeStyle) {
       case 'dark':
         return '#8B8C65';
-      case 'light':
-        return '#888888';
       default:
         return '#4682B4';
     }
   }, [globeStyle]);
   
-  useEffect(() => {
-    if (globeRef.current?.globeMaterial) {
-      const material = globeRef.current.globeMaterial() as THREE.MeshPhongMaterial;
-      material.color = new THREE.Color(0xffffff);
-    }
-  }, [globeStyle]);
-
   return (
     <div
       ref={containerRef}
@@ -93,7 +83,7 @@ export function Globe({
         width={dimensions.width}
         height={dimensions.height}
         backgroundColor="rgba(0,0,0,0)"
-        globeImageUrl={globeStyles[globeStyle]}
+        globeImageUrl={globeStyles[globeStyle as Exclude<GlobeStyle, 'light'>]}
         bumpImageUrl="//unpkg.com/three-globe/example/img/earth-topology.png"
         showAtmosphere
         atmosphereColor={atmosphereColor}

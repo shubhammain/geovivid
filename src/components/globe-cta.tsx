@@ -65,7 +65,7 @@ export function GlobeCta() {
   useEffect(() => {
     // Set globe style based on theme
     if (theme) {
-      setGlobeStyle(theme === 'dark' ? 'dark' : 'light');
+      setGlobeStyle(theme === 'dark' ? 'dark' : 'day');
     }
   }, [theme]);
 
@@ -223,10 +223,6 @@ export function GlobeCta() {
                 value={globeStyle}
                 onValueChange={(value: string) => setGlobeStyle(value as GlobeStyle)}
               >
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="light" id="light" />
-                  <Label htmlFor="light">Light</Label>
-                </div>
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem value="dark" id="dark" />
                   <Label htmlFor="dark">Dark</Label>
