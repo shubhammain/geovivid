@@ -1,16 +1,15 @@
+/* eslint-disable @next/next/no-img-element */
 import { cn } from "@/lib/utils";
-import Image from "next/image";
 
 export function LogoIcon({ className }: { className?: string }) {
   return (
-    <div className={cn("relative flex items-center justify-center", className)}>
-      <Image
-        src="/logo.png"
+    <div className={cn("flex items-center justify-center", className)}>
+      <img
+        src="/GVNEWTEXT.svg"      // exact SVG, served as-is from /public
         alt="GeoVivid Logo"
-        width={140}
-        height={40}
-        className="h-full w-auto object-contain"
-        priority
+        className="block h-auto w-auto"
+        loading="eager"
+        decoding="sync"
       />
     </div>
   );
