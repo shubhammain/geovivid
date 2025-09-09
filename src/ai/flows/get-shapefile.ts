@@ -42,10 +42,10 @@ User request: Find a shapefile or GeoJSON for "{{dataType}}" in "{{country}}".
 Your task is to find a single, reliable, and direct download URL for the requested data.
 
 **Crucial Instructions:**
-1.  **Prioritize Direct Links:** The URL must point directly to a downloadable file (e.g., .zip, .shp, .geojson, .kml). Do not provide links to web pages, portals, or viewers.
+1.  **Prioritize Direct Links:** The URL must point directly to a downloadable file (e.g., .zip, .shp, .geojson, .kml). Do not provide links to web pages, portals, or viewers. **Verify that the link does not result in a 404 error.**
 2.  **Verify Data Format:** Ensure the link is for a common vector format like Shapefile (often in a .zip), GeoJSON, or KML.
 3.  **Be Specific:** The data should match the user's requested 'dataType' as closely as possible.
-4.  **Find a Real, Working URL:** Do not make up a URL. Find a real one from a reputable source like a government portal, university, or well-known open data repository.
+4.  **Find a Real, Working URL:** Do not make up a URL. Find a real one from a reputable source like a government portal, university, or well-known open data repository (e.g., Humanitarian Data Exchange, Diva-GIS, regional open data portals).
 
 If you cannot find a direct download link, you must still provide the best possible resource, but the 'downloadUrl' should be the closest you can find.
 `,
