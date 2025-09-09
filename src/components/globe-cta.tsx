@@ -115,7 +115,7 @@ export function GlobeCta() {
   return (
     <>
       <div
-        className="absolute inset-0 z-0 h-full w-full cursor-pointer"
+        className="absolute inset-0 z-0 h-full w-full"
         onMouseEnter={() => setHovering(true)}
         onMouseLeave={() => setHovering(false)}
       >
