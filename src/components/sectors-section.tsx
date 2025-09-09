@@ -1,11 +1,10 @@
 import { sectors } from '@/lib/sectors';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from './ui/card';
+import { Card, CardHeader, CardTitle, CardDescription } from './ui/card';
 import { Badge } from './ui/badge';
-import Image from 'next/image';
 
 export function SectorsSection() {
   return (
-    <section id="sectors" className="border-t border-border bg-secondary/50 py-20 sm:py-32">
+    <section id="sectors" className="border-t border-border bg-muted/30 py-20 sm:py-24">
       <div className="container max-w-screen-xl">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
@@ -16,42 +15,21 @@ export function SectorsSection() {
             data into actionable intelligence.
           </p>
         </div>
-        <div className="mt-16 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-16 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {sectors.map((sector) => (
             <Card
               key={sector.title}
-              className="group flex flex-col overflow-hidden bg-card transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl hover:shadow-primary/10"
+              className="group flex flex-col overflow-hidden bg-card transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/10"
             >
-              <CardHeader className="pb-4">
-                <div className="relative mb-4 h-48 w-full overflow-hidden rounded-lg">
-                  <Image
-                    src={sector.image}
-                    alt={sector.title}
-                    fill
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
-                    data-ai-hint={sector.aiHint}
-                  />
-                </div>
+              <CardHeader>
                 <div className="flex items-center gap-4">
-                  <sector.icon className="h-8 w-8 shrink-0 text-primary" />
-                  <CardTitle className="text-xl text-foreground">{sector.title}</CardTitle>
+                  <sector.icon className="h-6 w-6 shrink-0 text-primary" />
+                  <CardTitle className="text-lg text-foreground">{sector.title}</CardTitle>
                 </div>
-                <CardDescription className="pt-2 text-base text-muted-foreground">
+                <CardDescription className="pt-2 text-sm text-muted-foreground">
                   {sector.description}
                 </CardDescription>
               </CardHeader>
-              <CardContent className="flex flex-grow flex-col justify-end pt-0">
-                <div className="flex flex-wrap gap-2 border-t border-border pt-4">
-                  {sector.details.slice(0, 4).map((detail) => (
-                    <Badge key={detail} variant="secondary" className="font-normal">
-                      {detail.split('–')[0].trim()}
-                    </Badge>
-                  ))}
-                  {sector.details.length > 4 && (
-                    <Badge variant="outline">+{sector.details.length - 4} more</Badge>
-                  )}
-                </div>
-              </CardContent>
             </Card>
           ))}
         </div>

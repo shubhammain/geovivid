@@ -30,9 +30,23 @@ export function Globe({
     canvasRef.current!.style.cursor = 'grabbing';
   };
 
-  const handleCanvasPointerUp = () => {
+  const handleCanvasPointerUp = (e: PointerEvent) => {
+    if (pointerInteracting.current !== null) {
+      // This is a click event if the mouse didn't move much
+      if (Math.abs(pointerInteractionMovement.current) < 5) {
+        if (onGlobeClick && globeRef.current) {
+            const rect = canvasRef.current!.getBoundingClientRect();
+            // Pass coordinates relative to the canvas
+            const [lat, lon] = globeRef.current.getCoords(e.clientX - rect.left, e.clientY - rect.top) || [];
+             if (lat !== undefined && lon !== undefined) {
+               onGlobeClick(lat, lon);
+            }
+        }
+      }
+    }
     pointerInteracting.current = null;
     canvasRef.current!.style.cursor = 'grab';
+    pointerInteractionMovement.current = 0;
   };
 
   const handleCanvasPointerOut = () => {
@@ -49,16 +63,6 @@ export function Globe({
       });
     }
   };
-
-  const handleGlobePointerUp = (lat: number, lon: number) => {
-      if (onGlobeClick && pointerInteracting.current !== null) {
-        // This is a click event if the mouse didn't move much
-        if (Math.abs(pointerInteractionMovement.current) < 5) {
-           onGlobeClick(lat, lon);
-        }
-      }
-      pointerInteractionMovement.current = 0;
-  }
 
   useEffect(() => {
     let phi = 0;
@@ -79,9 +83,9 @@ export function Globe({
       diffuse: 1.2,
       mapSamples: 20000,
       mapBrightness: 2,
-      baseColor: [0.8, 0.8, 0.8],
+      baseColor: [0.85, 0.85, 0.85],
       markerColor: [0.1, 0.8, 1],
-      glowColor: [0.5, 0.5, 0.5],
+      glowColor: [0.9, 0.9, 0.9],
       markers: markers || [],
       onRender: (state) => {
         if (!pointerInteracting.current) {
@@ -91,11 +95,6 @@ export function Globe({
         state.width = width * 2;
         state.height = width * 2;
       },
-       onPointerUp: (e, coords) => {
-          if (coords) {
-            handleGlobePointerUp(coords.lat, coords.lng);
-          }
-       }
     });
 
     globeRef.current = globe;
@@ -123,10 +122,10 @@ export function Globe({
             canvas.removeEventListener('mousemove', handleCanvasMouseMove as EventListener);
         };
       }
-  }, []);
+  }, [onGlobeClick]);
 
   return (
-    <div className="absolute inset-0 z-0 mx-auto aspect-square h-full max-h-[1000px] max-w-[1000px]">
+    <div className="absolute inset-0 mx-auto aspect-square h-full max-h-[1000px] max-w-[1000px]">
       <canvas
         ref={canvasRef}
         className="h-full w-full opacity-0 transition-opacity duration-500"

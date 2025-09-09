@@ -1,6 +1,5 @@
 'use client';
-import { useFormStatus } from 'react-dom';
-import { useActionState } from 'react';
+import { useFormStatus, useActionState } from 'react-dom';
 import { submitContactFormAction } from '@/app/actions';
 import { useEffect, useRef } from 'react';
 
@@ -17,27 +16,7 @@ const initialState = {
   fieldErrors: null,
 };
 
-function SubmitButton() {
-  const { pending } = useFormStatus();
-
-  return (
-    <Button type="submit" disabled={pending} className="w-full">
-      {pending ? (
-        <>
-          <Loader2 className="mr-2 animate-spin" />
-          Sending...
-        </>
-      ) : (
-        <>
-          <Send className="mr-2" />
-          Send Message
-        </>
-      )}
-    </Button>
-  );
-}
-
-export function ContactForm({ onSuccess }: { onSuccess?: () => void }) {
+export function ContactForm() {
   const [state, formAction] = useActionState(submitContactFormAction, initialState);
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
@@ -49,7 +28,6 @@ export function ContactForm({ onSuccess }: { onSuccess?: () => void }) {
         description: "Thanks for reaching out. We'll get back to you shortly.",
       });
       formRef.current?.reset();
-      onSuccess?.();
     }
     if (state.error && !state.fieldErrors) {
       toast({
@@ -58,10 +36,30 @@ export function ContactForm({ onSuccess }: { onSuccess?: () => void }) {
         description: state.error,
       });
     }
-  }, [state, toast, onSuccess]);
+  }, [state, toast]);
+
+  function SubmitButton() {
+    const { pending } = useFormStatus();
+
+    return (
+      <Button type="submit" disabled={pending} size="lg" className="w-full sm:w-auto">
+        {pending ? (
+          <>
+            <Loader2 className="mr-2 animate-spin" />
+            Sending...
+          </>
+        ) : (
+          <>
+            <Send className="mr-2" />
+            Send Message
+          </>
+        )}
+      </Button>
+    );
+  }
 
   return (
-    <form ref={formRef} action={formAction} className="space-y-4">
+    <form ref={formRef} action={formAction} className="mx-auto max-w-xl space-y-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="name">Name</Label>
@@ -83,7 +81,9 @@ export function ContactForm({ onSuccess }: { onSuccess?: () => void }) {
         <Textarea id="message" name="message" placeholder="How can we help you?" required minLength={10} className="min-h-[120px]" />
         {state.fieldErrors?.message && <p className="text-sm text-destructive">{state.fieldErrors.message}</p>}
       </div>
-      <SubmitButton />
+      <div className="text-center sm:text-left">
+        <SubmitButton />
+      </div>
     </form>
   );
 }

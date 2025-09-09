@@ -2,8 +2,8 @@ import { GlobeCta } from "./globe-cta";
 
 export function HeroSection() {
   return (
-    <section className="relative flex h-screen w-full flex-col items-center justify-center overflow-hidden bg-background">
-      <div className="container relative z-20 flex flex-col items-center text-center">
+    <section className="relative flex h-[calc(100vh-4rem)] w-full flex-col items-center justify-center overflow-hidden bg-background">
+      <div className="container relative z-10 flex flex-col items-center text-center">
         <h1 className="animate-fade-in-up text-4xl font-bold tracking-tight text-foreground sm:text-6xl md:text-7xl">
           GeoVivid
         </h1>
@@ -14,9 +14,8 @@ export function HeroSection() {
           Pioneering Geospatial Intelligence for a Sustainable Future. Click the globe to explore open GIS data.
         </p>
       </div>
-      <div className="absolute inset-0 z-10">
-        <GlobeCta />
-      </div>
+      {/* GlobeCta handles its own positioning now */}
+      <GlobeCta />
     </section>
   );
 }

@@ -1,5 +1,5 @@
 'use client';
-import { useState, useTransition } from 'react';
+import { useState, useTransition, useCallback } from 'react';
 import { Globe } from './globe';
 import { getGisDataAction } from '@/app/actions';
 import {
@@ -13,7 +13,7 @@ import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { ScrollArea } from './ui/scroll-area';
-import { Loader2, Link as LinkIcon } from 'lucide-react';
+import { Loader2, Link as LinkIcon, AlertCircle } from 'lucide-react';
 
 type GisDataResult = {
   country: string;
@@ -35,7 +35,6 @@ export function GlobeCta() {
 
   const fetchCountryFromCoords = async (lat: number, lon: number) => {
     try {
-      // Use a reverse geocoding service to get country name from coordinates
       const response = await fetch(
         `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=3&accept-language=en`
       );
@@ -51,7 +50,7 @@ export function GlobeCta() {
     }
   };
 
-  const handleGlobeClick = (lat: number, lon: number) => {
+  const handleGlobeClick = useCallback((lat: number, lon: number) => {
     setError(null);
     setResult(null);
     setClickedCountry(null);
@@ -72,7 +71,7 @@ export function GlobeCta() {
          setError('Could not identify the country. Please try a different location.');
       }
     });
-  };
+  }, []);
 
   return (
     <>
@@ -103,6 +102,7 @@ export function GlobeCta() {
               )}
               {error && !isPending && (
                 <Alert variant="destructive">
+                  <AlertCircle className="h-4 w-4" />
                   <AlertTitle>Error</AlertTitle>
                   <AlertDescription>{error}</AlertDescription>
                 </Alert>
@@ -110,10 +110,10 @@ export function GlobeCta() {
               {result && (
                 <div className="space-y-6">
                   {result.dataSources.map((source, index) => (
-                    <div key={index} className="rounded-lg border bg-card/50 p-4">
+                    <div key={index} className="rounded-lg border bg-card/50 p-4 transition-all hover:shadow-md">
                       <div className="flex items-start justify-between">
                          <h3 className="font-semibold text-foreground pr-2">{source.name}</h3>
-                         <Badge variant="secondary" className="whitespace-nowrap">{source.category}</Badge>
+                         <Badge variant="secondary" className="whitespace-nowrap flex-shrink-0">{source.category}</Badge>
                       </div>
                       <p className="mt-2 text-sm text-muted-foreground">{source.description}</p>
                       <Button asChild size="sm" variant="link" className="px-0 mt-2">
