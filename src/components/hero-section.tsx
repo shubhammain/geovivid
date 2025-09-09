@@ -7,7 +7,7 @@ export function HeroSection() {
         <GlobeCta />
       </div>
       <div className="absolute inset-0 z-10 bg-gradient-to-b from-transparent via-transparent to-background" />
-      <div className="container z-20 flex flex-col items-center text-center">
+      <div className="container relative z-20 flex flex-col items-center text-center">
         <h1 className="animate-fade-in-up text-4xl font-bold tracking-tight text-foreground sm:text-6xl md:text-7xl">
           GeoVivid
         </h1>
