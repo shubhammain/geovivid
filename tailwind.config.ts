@@ -1,4 +1,6 @@
 import type {Config} from 'tailwindcss';
+const typography = require('@tailwindcss/typography');
+
 
 export default {
   darkMode: ['class'],
@@ -103,5 +105,5 @@ export default {
       },
     },
   },
-  plugins: [require('tailwindcss-animate')],
+  plugins: [require('tailwindcss-animate'), typography],
 } satisfies Config;

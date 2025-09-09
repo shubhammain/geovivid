@@ -1,4 +1,4 @@
 import { config } from 'dotenv';
 config();
 
-import '@/ai/flows/categorize-service-descriptions.ts';
+import '@/ai/flows/get-solution-details.ts';

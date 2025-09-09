@@ -7,14 +7,17 @@ export function SiteHeader() {
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 max-w-screen-2xl items-center">
         <Link href="/" className="mr-6 flex items-center space-x-3">
-          <LogoIcon className="h-6 w-6" />
-          <span className="font-bold text-lg tracking-tighter">
-            GeoVivid<span className="text-primary">.</span>Solutions
-          </span>
+          <LogoIcon className="h-8" />
         </Link>
-        <div className="flex flex-1 items-center justify-end space-x-4">
+        <div className="flex flex-1 items-center justify-end space-x-2 md:space-x-4">
+          <Button asChild variant="ghost">
+            <a href="#sectors">Sectors</a>
+          </Button>
+          <Button asChild variant="ghost">
+            <a href="#solutions-tool">Solutions AI</a>
+          </Button>
           <Button asChild>
-            <a href="#solutions-tool">Solutions Tool</a>
+            <a href="#contact">Contact Us</a>
           </Button>
         </div>
       </div>

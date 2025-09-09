@@ -4,37 +4,39 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import ReactMarkdown from 'react-markdown';
 
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Loader2, Zap } from 'lucide-react';
-import { categorizeServiceDescriptionAction } from '@/app/actions';
+import { Loader2, Sparkles, Wand2 } from 'lucide-react';
+import { getSolutionDetailsAction } from '@/app/actions';
 import { Badge } from './ui/badge';
-import { Progress } from './ui/progress';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 
 const formSchema = z.object({
-  serviceDescription: z.string().min(20, 'Please provide a more detailed description (at least 20 characters).').max(500, 'Description is too long (max 500 characters).'),
+  requirement: z.string().min(20, 'Please provide a more detailed description (at least 20 characters).').max(1000, 'Description is too long (max 1000 characters).'),
 });
 
 type FormValues = z.infer<typeof formSchema>;
 
-type CategorizationResult = {
-  category: string;
-  confidence: number;
+type SolutionResult = {
+  recommendedSector: string;
+  solutionTitle: string;
+  detailedSolution: string;
+  relevantServices: string[];
 };
 
 export function SolutionsToolForm({ sectors }: { sectors: string[] }) {
-  const [result, setResult] = useState<CategorizationResult | null>(null);
+  const [result, setResult] = useState<SolutionResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      serviceDescription: '',
+      requirement: '',
     },
   });
 
@@ -43,8 +45,8 @@ export function SolutionsToolForm({ sectors }: { sectors: string[] }) {
     setError(null);
     setResult(null);
 
-    const res = await categorizeServiceDescriptionAction({
-      serviceDescription: values.serviceDescription,
+    const res = await getSolutionDetailsAction({
+      requirement: values.requirement,
       sectors,
     });
 
@@ -58,72 +60,90 @@ export function SolutionsToolForm({ sectors }: { sectors: string[] }) {
   }
 
   return (
-    <Card className="bg-card/50">
-      <CardHeader>
-        <CardTitle>Solutions Categorizer</CardTitle>
-        <CardDescription>Enter a service description below.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            <FormField
-              control={form.control}
-              name="serviceDescription"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="sr-only">Your Service Description</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      placeholder="e.g., 'We provide drone-based crop monitoring for farmers to detect pest infestations early.'"
-                      className="min-h-[120px] resize-none"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <Button type="submit" disabled={isLoading} className="w-full">
-              {isLoading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Categorizing...
-                </>
-              ) : (
-                <>
-                  <Zap className="mr-2 h-4 w-4" />
-                  Categorize with AI
-                </>
-              )}
-            </Button>
-          </form>
-        </Form>
-        
-        {error && (
-            <Alert variant="destructive" className="mt-6">
-                <AlertTitle>Error</AlertTitle>
-                <AlertDescription>
-                    An error occurred: {error}
-                </AlertDescription>
-            </Alert>
-        )}
+    <div className="space-y-8">
+      <Card className="bg-card/50">
+        <CardHeader>
+          <CardTitle>AI Solutions Advisor</CardTitle>
+          <CardDescription>Describe your challenge, and our AI will architect a solution.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <FormField
+                control={form.control}
+                name="requirement"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="sr-only">Your Requirement</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        placeholder="e.g., 'Our city needs to monitor urban expansion and its impact on green spaces to plan for sustainable development.'"
+                        className="min-h-[120px] resize-none"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <Button type="submit" disabled={isLoading} className="w-full">
+                {isLoading ? (
+                  <>
+                    <Loader2 className="animate-spin" />
+                    Analyzing Requirement...
+                  </>
+                ) : (
+                  <>
+                    <Wand2 />
+                    Generate Solution
+                  </>
+                )}
+              </Button>
+            </form>
+          </Form>
+        </CardContent>
+      </Card>
 
-        {result && (
-          <div className="mt-6 space-y-4 text-center">
-            <p className="text-sm text-muted-foreground">Our AI suggests this sector for your service:</p>
-            <div className="flex flex-col items-center gap-2">
-                <Badge variant="default" className="text-lg px-4 py-2">{result.category}</Badge>
-                <div className="w-full max-w-xs mx-auto pt-2">
-                    <div className="flex justify-between mb-1">
-                        <span className="text-xs font-medium text-muted-foreground">Confidence</span>
-                        <span className="text-xs font-medium text-primary-foreground">{(result.confidence * 100).toFixed(0)}%</span>
-                    </div>
-                    <Progress value={result.confidence * 100} className="h-2" />
-                </div>
+      {isLoading && (
+        <div className="flex flex-col items-center gap-4 text-center">
+            <div className="p-4 bg-primary/10 rounded-full">
+                <Sparkles className="h-8 w-8 text-primary animate-pulse" />
             </div>
-          </div>
-        )}
-      </CardContent>
-    </Card>
+            <p className="text-muted-foreground">Our AI is crafting your solution...</p>
+        </div>
+      )}
+      
+      {error && (
+        <Alert variant="destructive">
+            <AlertTitle>Analysis Error</AlertTitle>
+            <AlertDescription>
+                {error}
+            </AlertDescription>
+        </Alert>
+      )}
+
+      {result && (
+        <Card>
+            <CardHeader>
+                <Badge className="w-fit-content mb-2">{result.recommendedSector}</Badge>
+                <CardTitle>{result.solutionTitle}</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+                <div className="prose prose-sm prose-invert max-w-full">
+                    <ReactMarkdown>{result.detailedSolution}</ReactMarkdown>
+                </div>
+
+                <div>
+                    <h4 className="font-semibold mb-2">Relevant Services:</h4>
+                    <div className="flex flex-wrap gap-2">
+                        {result.relevantServices.map(service => (
+                            <Badge key={service} variant="secondary">{service}</Badge>
+                        ))}
+                    </div>
+                </div>
+            </CardContent>
+        </Card>
+      )}
+    </div>
   );
 }
