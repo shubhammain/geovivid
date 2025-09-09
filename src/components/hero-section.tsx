@@ -1,5 +1,6 @@
 'use client';
 import dynamic from 'next/dynamic';
+import { LogoIcon } from './logo-icon';
 
 const GlobeCta = dynamic(() => import('./globe-cta').then(m => m.GlobeCta), {
   ssr: false,
@@ -12,9 +13,9 @@ export function HeroSection() {
     <section className="relative grid h-screen w-full place-items-center overflow-hidden bg-background">
       {/* Both children will be in the same grid cell, centered */}
       <div className="container relative z-10 flex flex-col items-center text-center">
-        <h1 className="animate-fade-in-up text-4xl font-bold tracking-tight text-foreground sm:text-6xl md:text-7xl">
-          GeoVivid
-        </h1>
+        <div className="animate-fade-in-up h-20 w-80 md:h-28 md:w-[480px]">
+         <LogoIcon />
+        </div>
         <p
           className="mt-6 max-w-2xl animate-fade-in-up text-lg text-muted-foreground sm:text-xl"
           style={{ animationDelay: '0.4s' }}
