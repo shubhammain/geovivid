@@ -13,7 +13,7 @@ export function HeroSection() {
     <section className="relative grid h-screen w-full place-items-center bg-background overflow-hidden">
       {/* Both children will be in the same grid cell, centered */}
       <div className="container relative z-10 flex flex-col items-center text-center">
-        <div className="animate-fade-in-up h-20 w-80 md:h-28 md:w-[480px]">
+        <div className="relative animate-fade-in-up h-20 w-80 md:h-28 md:w-[480px]">
          <LogoIcon />
         </div>
         <p
