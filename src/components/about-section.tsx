@@ -3,15 +3,15 @@ import Image from 'next/image';
 export function AboutSection() {
   return (
     <section id="about" className="bg-background py-20 sm:py-24">
-      <div className="container max-w-screen-lg">
+      <div className="container mx-auto max-w-screen-lg">
         <div className="grid grid-cols-1 items-center gap-12 md:grid-cols-2">
           <div className="relative h-80 w-full md:h-full">
             <Image
-              src="https://picsum.photos/seed/team-collaborating/800/600"
+              src="https://picsum.photos/seed/motel-sign/800/600"
               alt="GeoVivid team collaborating"
               fill
               className="rounded-lg object-cover"
-              data-ai-hint="team collaboration"
+              data-ai-hint="retro sign"
             />
           </div>
           <div className="text-center md:text-left">

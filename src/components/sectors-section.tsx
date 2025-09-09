@@ -16,7 +16,7 @@ export function SectorsSection() {
   return (
     <>
       <section id="sectors" className="border-t border-border bg-muted/30 py-20 sm:py-24">
-        <div className="container max-w-screen-xl">
+        <div className="container mx-auto max-w-screen-xl">
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
               Sector-wise Solutions

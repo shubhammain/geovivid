@@ -7,7 +7,7 @@ export function SolutionsToolSection() {
 
   return (
     <section id="solutions-tool" className="py-20 sm:py-32 bg-background border-t border-border">
-      <div className="container max-w-screen-lg">
+      <div className="container mx-auto max-w-screen-lg">
          <div className="mx-auto max-w-3xl text-center">
             <div className="inline-flex items-center rounded-full bg-primary/10 px-4 py-2 text-sm font-medium text-primary mb-4">
                 <Lightbulb className="h-5 w-5 mr-2" />
