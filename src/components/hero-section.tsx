@@ -10,11 +10,11 @@ const GlobeCta = dynamic(() => import('./globe-cta').then(m => m.GlobeCta), {
 
 export function HeroSection() {
   return (
-    <section className="relative grid h-screen w-full place-items-center bg-background overflow-hidden">
+    <section className="relative grid h-screen w-full place-items-center overflow-hidden bg-background">
       {/* Both children will be in the same grid cell, centered */}
       <div className="container relative z-10 flex flex-col items-center text-center">
-        <div className="relative animate-fade-in-up h-20 w-80 md:h-28 md:w-[480px]">
-         <LogoIcon />
+        <div className="relative h-20 w-80 animate-fade-in-up md:h-28 md:w-[480px]">
+          <LogoIcon />
         </div>
         <p
           className="mt-6 max-w-2xl animate-fade-in-up text-lg text-muted-foreground sm:text-xl"
