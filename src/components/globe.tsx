@@ -1,3 +1,4 @@
+
 'use client';
 import { useEffect, useRef } from 'react';
 import createGlobe from 'cobe';
@@ -11,6 +12,7 @@ export function Globe({
   markers?: { location: [number, number]; size: number }[];
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const globeRef = useRef<any>(null);
   const pointerInteracting = useRef<number | null>(null);
   const pointerInteractionMovement = useRef(0);
   const [{ r }, api] = useSpring(() => ({
@@ -22,6 +24,41 @@ export function Globe({
       precision: 0.001,
     },
   }));
+
+  const handleCanvasPointerDown = (e: PointerEvent) => {
+    pointerInteracting.current = e.clientX - pointerInteractionMovement.current;
+    canvasRef.current!.style.cursor = 'grabbing';
+  };
+
+  const handleCanvasPointerUp = () => {
+    pointerInteracting.current = null;
+    canvasRef.current!.style.cursor = 'grab';
+  };
+
+  const handleCanvasPointerOut = () => {
+    pointerInteracting.current = null;
+    canvasRef.current!.style.cursor = 'grab';
+  };
+
+  const handleCanvasMouseMove = (e: MouseEvent) => {
+    if (pointerInteracting.current !== null) {
+      const delta = e.clientX - pointerInteracting.current;
+      pointerInteractionMovement.current = delta;
+      api.start({
+        r: delta / 200,
+      });
+    }
+  };
+
+  const handleGlobePointerUp = (lat: number, lon: number) => {
+      if (onGlobeClick && pointerInteracting.current !== null) {
+        // This is a click event if the mouse didn't move much
+        if (Math.abs(pointerInteractionMovement.current) < 5) {
+           onGlobeClick(lat, lon);
+        }
+      }
+      pointerInteractionMovement.current = 0;
+  }
 
   useEffect(() => {
     let phi = 0;
@@ -54,62 +91,39 @@ export function Globe({
         state.width = width * 2;
         state.height = width * 2;
       },
+       onPointerUp: (e, coords) => {
+          if (coords) {
+            handleGlobePointerUp(coords.lat, coords.lng);
+          }
+       }
     });
 
+    globeRef.current = globe;
+
     setTimeout(() => (canvasRef.current!.style.opacity = '1'));
-
-    const handlePointerDown = (e: PointerEvent) => {
-      pointerInteracting.current = e.clientX - pointerInteractionMovement.current;
-      canvasRef.current!.style.cursor = 'grabbing';
-    };
-
-    const handlePointerUp = (e: PointerEvent) => {
-      if (
-        onGlobeClick &&
-        pointerInteracting.current !== null &&
-        Math.abs(pointerInteractionMovement.current - (e.clientX - pointerInteracting.current)) < 5
-      ) {
-        const rect = canvasRef.current!.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        const [lat, lon] = globe.getCoords(x * 2, y * 2) || [];
-        if (lat !== undefined && lon !== undefined) {
-           onGlobeClick(lat, lon);
-        }
-      }
-      pointerInteracting.current = null;
-      canvasRef.current!.style.cursor = 'grab';
-    };
-
-    const handlePointerOut = () => {
-      pointerInteracting.current = null;
-      canvasRef.current!.style.cursor = 'grab';
-    };
-
-    const handleMouseMove = (e: MouseEvent) => {
-      if (pointerInteracting.current !== null) {
-        const delta = e.clientX - pointerInteracting.current;
-        pointerInteractionMovement.current = delta;
-        api.start({
-          r: delta / 200,
-        });
-      }
-    };
-
-    canvasRef.current?.addEventListener('pointerdown', handlePointerDown);
-    canvasRef.current?.addEventListener('pointerup', handlePointerUp);
-    canvasRef.current?.addEventListener('pointerout', handlePointerOut);
-    canvasRef.current?.addEventListener('mousemove', handleMouseMove);
 
     return () => {
       globe.destroy();
       window.removeEventListener('resize', onResize);
-      canvasRef.current?.removeEventListener('pointerdown', handlePointerDown);
-      canvasRef.current?.removeEventListener('pointerup', handlePointerUp);
-      canvasRef.current?.removeEventListener('pointerout', handlePointerOut);
-      canvasRef.current?.removeEventListener('mousemove', handleMouseMove);
     };
-  }, [api, onGlobeClick, markers]);
+  }, [api, markers]);
+
+
+  useEffect(() => {
+      const canvas = canvasRef.current;
+      if (canvas) {
+        canvas.addEventListener('pointerdown', handleCanvasPointerDown as EventListener);
+        canvas.addEventListener('pointerup', handleCanvasPointerUp as EventListener);
+        canvas.addEventListener('pointerout', handleCanvasPointerOut as EventListener);
+        canvas.addEventListener('mousemove', handleCanvasMouseMove as EventListener);
+        return () => {
+            canvas.removeEventListener('pointerdown', handleCanvasPointerDown as EventListener);
+            canvas.removeEventListener('pointerup', handleCanvasPointerUp as EventListener);
+            canvas.removeEventListener('pointerout', handleCanvasPointerOut as EventListener);
+            canvas.removeEventListener('mousemove', handleCanvasMouseMove as EventListener);
+        };
+      }
+  }, []);
 
   return (
     <div className="absolute inset-0 z-0 mx-auto aspect-square h-full max-h-[1000px] max-w-[1000px]">
