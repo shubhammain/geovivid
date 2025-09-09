@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react';
 import createGlobe from 'cobe';
 import { useSpring } from 'react-spring';
-import geoJson from '@/lib/countries.geo.json';
 
 export function Globe({
   onGlobeClick,
@@ -47,14 +46,13 @@ export function Globe({
       height: width * 2,
       phi: 0,
       theta: 0.2,
-      dark: 0,
+      dark: 1,
       diffuse: 1.2,
       mapSamples: 20000,
-      mapBrightness: 2.5,
-      mapBaseBrightness: 0.5,
-      baseColor: [0.8, 0.8, 0.8],
+      mapBrightness: 6,
+      baseColor: [0.3, 0.3, 0.3],
       markerColor: [0.1, 0.8, 1],
-      glowColor: [0.8, 0.8, 0.8],
+      glowColor: [1, 1, 1],
       markers: markers || [],
       onRender: (state) => {
         if (!pointerInteracting.current) {
@@ -65,28 +63,27 @@ export function Globe({
         state.height = width * 2;
       },
       onPointerDown: (e: any) => {
-        drag = true;
         pointerInteracting.current = e.clientX - pointerInteractionMovement.current;
         if (canvasRef.current) {
           canvasRef.current.style.cursor = 'grabbing';
         }
       },
       onPointerUp: (e: any) => {
-         if (drag && Math.abs(pointerInteractionMovement.current) < 5) {
-            const [lat, lon] = globeRef.current.getCoords(e.clientX, e.clientY) || [];
-             if (lat !== undefined && lon !== undefined && onGlobeClick) {
-                onGlobeClick(lat, lon);
-             }
+         if (pointerInteracting.current !== null) {
+            const wasDragging = Math.abs(pointerInteractionMovement.current) > 5;
+            if (!wasDragging && onGlobeClick) {
+                const [lat, lon] = globeRef.current.getCoords(e.clientX, e.clientY) || [];
+                if (lat !== undefined && lon !== undefined) {
+                    onGlobeClick(lat, lon);
+                }
+            }
          }
-
-        drag = false;
         pointerInteracting.current = null;
         if (canvasRef.current) {
           canvasRef.current.style.cursor = 'grab';
         }
       },
       onPointerOut: () => {
-        drag = false;
         pointerInteracting.current = null;
         if (canvasRef.current) {
           canvasRef.current.style.cursor = 'grab';
