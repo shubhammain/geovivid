@@ -2,6 +2,7 @@
 
 import { getSolutionDetails, GetSolutionDetailsInput } from '@/ai/flows/get-solution-details';
 import { getGisData, GetGisDataInput } from '@/ai/flows/get-gis-data';
+import { getShapefile, GetShapefileInput } from '@/ai/flows/get-shapefile';
 import { z } from 'zod';
 import { Resend } from 'resend';
 
@@ -24,6 +25,17 @@ export async function getGisDataAction(input: GetGisDataInput) {
     } catch (e: any) {
       console.error(e);
       return { error: e.message || 'An unknown error occurred while fetching GIS data.' };
+    }
+}
+
+export async function getShapefileAction(input: GetShapefileInput) {
+    try {
+        const data = await getShapefile(input);
+        return { data };
+    } catch (e: any)
+    {
+        console.error(e);
+        return { error: e.message || 'An unknown error occurred while fetching the shapefile.' };
     }
 }
 

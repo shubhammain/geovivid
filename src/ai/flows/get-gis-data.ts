@@ -43,10 +43,12 @@ const prompt = ai.definePrompt({
 
 Your task is to identify and provide a curated list of the most valuable and commonly used open GIS data sources for the specified country: "{{{country}}}".
 
+**Crucially, you must verify that the URLs are currently active and not leading to 404 errors.** Prioritize direct data portals, APIs, or download pages over general information pages.
+
 Please provide a maximum of 10 data sources. For each source, include:
 1.  **name**: The official name of the data portal or dataset.
 2.  **description**: A concise summary of the types of data it contains (e.g., "Administrative boundaries, roads, and points of interest.").
-3.  **url**: The direct, functioning URL to access the data. **Crucially, you must verify that the URLs are currently active and not leading to 404 errors.** Prioritize direct download pages or data portals over general information pages.
+3.  **url**: The direct, functioning URL to access the data. 
 4.  **category**: A relevant category like "National Portal", "Boundaries", "Elevation", "Environment", "Infrastructure", or "Demographics".
 
 Focus on official government portals, reputable international organizations (like the UN or World Bank), and widely recognized open data projects. Avoid obscure, unreliable, or outdated sources.
@@ -60,7 +62,6 @@ const getGisDataFlow = ai.defineFlow(
     outputSchema: GetGisDataOutputSchema,
   },
   async (input) => {
-    // Get AI-generated sources
     const { output } = await prompt(input);
     
     if (!output) {
@@ -70,7 +71,6 @@ const getGisDataFlow = ai.defineFlow(
       };
     }
     
-    // Programmatically add a guaranteed Overpass Turbo link for OpenStreetMap
     const overpassTurboSource = {
         name: 'Overpass Turbo (OpenStreetMap)',
         description: `A powerful data mining tool for OpenStreetMap. Use the query wizard to find any type of OSM data for ${input.country}.`,
@@ -78,7 +78,6 @@ const getGisDataFlow = ai.defineFlow(
         category: 'Crowdsourced',
     };
 
-    // Add the Overpass link to the beginning of the list
     output.dataSources.unshift(overpassTurboSource);
 
     return output;

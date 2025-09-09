@@ -1,7 +1,7 @@
 'use client';
-import { useState, useTransition, useCallback, useEffect, useMemo } from 'react';
+import { useState, useTransition, useCallback, useEffect, useMemo, useRef } from 'react';
 import dynamic from 'next/dynamic';
-import { getGisDataAction } from '@/app/actions';
+import { getGisDataAction, getShapefileAction } from '@/app/actions';
 import {
   Sheet,
   SheetContent,
@@ -22,6 +22,8 @@ import {
   Play,
   Pause,
   Search,
+  Download,
+  FileCode,
 } from 'lucide-react';
 import { Label } from './ui/label';
 import { Switch } from './ui/switch';
@@ -29,6 +31,7 @@ import { RadioGroup, RadioGroupItem } from './ui/radio-group';
 import type { PolygonFeature } from './globe';
 import { useTheme } from 'next-themes';
 import { Input } from './ui/input';
+import { Separator } from './ui/separator';
 
 const Globe = dynamic(() => import('./globe').then(m => m.Globe), {
   ssr: false,
@@ -48,10 +51,18 @@ type GisDataResult = {
   dataSources: GisDataSource[];
 };
 
+type ShapefileResult = {
+  description: string;
+  downloadUrl: string;
+  format: string;
+  source: string;
+};
+
 export type GlobeStyle = 'day' | 'dark' | 'satellite';
 
 export function GlobeCta() {
-  const [isPending, startTransition] = useTransition();
+  const [isDataPending, startDataTransition] = useTransition();
+  const [isShapefilePending, startShapefileTransition] = useTransition();
   const [result, setResult] = useState<GisDataResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isSheetOpen, setSheetOpen] = useState(false);
@@ -62,13 +73,16 @@ export function GlobeCta() {
   const [highlightedFeature, setHighlightedFeature] = useState<PolygonFeature | null>(null);
   const { theme } = useTheme();
   const [searchQuery, setSearchQuery] = useState('');
+  const [shapefileQuery, setShapefileQuery] = useState('building footprints');
+  const [shapefileResult, setShapefileResult] = useState<ShapefileResult | null>(null);
+  const [shapefileError, setShapefileError] = useState<string | null>(null);
+  const shapefileInputRef = useRef<HTMLInputElement>(null);
 
   // Globe settings
   const [globeStyle, setGlobeStyle] = useState<GlobeStyle>('dark');
   const [autoRotate, setAutoRotate] = useState(true);
 
   useEffect(() => {
-    // Set globe style based on theme
     if (theme) {
         setGlobeStyle(theme === 'dark' ? 'dark' : 'day');
     }
@@ -90,12 +104,14 @@ export function GlobeCta() {
     const countryName = feature.properties?.ADMIN;
     setError(null);
     setResult(null);
+    setShapefileResult(null);
+    setShapefileError(null);
     setSearchQuery('');
     setClickedCountry(countryName);
     setHighlightedFeature({ ...feature, fillColor: 'rgba(44, 222, 182, 0.4)', altitude: 0.015 });
     setSheetOpen(true);
 
-    startTransition(async () => {
+    startDataTransition(async () => {
       if (countryName) {
         const res = await getGisDataAction({ country: countryName });
         if (res.error) {
@@ -108,6 +124,21 @@ export function GlobeCta() {
       }
     });
   }, []);
+
+  const handleFetchShapefile = useCallback(() => {
+    if (!clickedCountry || !shapefileQuery) return;
+    setShapefileResult(null);
+    setShapefileError(null);
+
+    startShapefileTransition(async () => {
+      const res = await getShapefileAction({ country: clickedCountry, dataType: shapefileQuery });
+      if (res.error) {
+        setShapefileError(res.error);
+      } else if (res.data) {
+        setShapefileResult(res.data);
+      }
+    });
+  }, [clickedCountry, shapefileQuery]);
 
   const polygonsWithHighlight = useMemo(() => {
     if (!highlightedFeature) return countryPolygons;
@@ -159,7 +190,6 @@ export function GlobeCta() {
         </Button>
       </div>
 
-      {/* Data Results Sheet */}
       <Sheet open={isSheetOpen} onOpenChange={(isOpen) => {
         setSheetOpen(isOpen);
         if (!isOpen) {
@@ -172,7 +202,7 @@ export function GlobeCta() {
               <SheetTitle className="text-2xl">
                 Open GIS Data Explorer
               </SheetTitle>
-              {isPending && !result && (
+              {isDataPending && !result && (
                 <SheetDescription>
                   {clickedCountry ? `Fetching data for ${clickedCountry}...` : 'Identifying location...'}
                 </SheetDescription>
@@ -180,28 +210,89 @@ export function GlobeCta() {
               {result && <SheetDescription>Showing top open data sources for {result.country}.</SheetDescription>}
             </SheetHeader>
 
-            <div className="sticky top-0 bg-background/95 py-4 backdrop-blur-sm z-10">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  type="search"
-                  placeholder="Search datasets..."
-                  className="pl-10"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  disabled={isPending || !result}
-                />
+            {/* Advanced Fetch Section */}
+            <div className="my-6">
+              <h3 className="font-semibold text-lg mb-3">Advanced Data Fetch</h3>
+              <div className="space-y-4 rounded-lg border bg-card/50 p-4">
+                 <div className="space-y-2">
+                    <Label htmlFor="shapefile-query">Describe the data you need</Label>
+                    <div className="flex gap-2">
+                        <Input
+                            id="shapefile-query"
+                            ref={shapefileInputRef}
+                            value={shapefileQuery}
+                            onChange={(e) => setShapefileQuery(e.target.value)}
+                            placeholder="e.g., building footprints"
+                            disabled={isShapefilePending}
+                        />
+                        <Button onClick={handleFetchShapefile} disabled={isShapefilePending || !shapefileQuery}>
+                            {isShapefilePending ? <Loader2 className="animate-spin" /> : <Search />}
+                            <span className="sr-only sm:not-sr-only sm:ml-2">Fetch</span>
+                        </Button>
+                    </div>
+                 </div>
+
+                {isShapefilePending && (
+                    <div className="flex items-center justify-center gap-2 py-4 text-muted-foreground">
+                        <Loader2 className="h-5 w-5 animate-spin" />
+                        <p>Searching for direct download link...</p>
+                    </div>
+                )}
+
+                {shapefileError && (
+                    <Alert variant="destructive">
+                        <AlertCircle className="h-4 w-4" />
+                        <AlertTitle>Error</AlertTitle>
+                        <AlertDescription>{shapefileError}</AlertDescription>
+                    </Alert>
+                )}
+
+                {shapefileResult && (
+                    <div className="space-y-3 rounded-md bg-muted/50 p-4">
+                        <div className="flex items-start justify-between">
+                            <h4 className="font-semibold text-foreground pr-2">{shapefileResult.source}</h4>
+                            <Badge variant="secondary">{shapefileResult.format}</Badge>
+                        </div>
+                        <p className="text-sm text-muted-foreground">{shapefileResult.description}</p>
+                        <Button asChild>
+                            <a href={shapefileResult.downloadUrl} target="_blank" rel="noopener noreferrer">
+                                <Download className="mr-2 h-4 w-4" />
+                                Download File
+                            </a>
+                        </Button>
+                    </div>
+                )}
+              </div>
+            </div>
+
+            <Separator className="my-6" />
+
+            {/* General Data Sources Section */}
+            <div>
+              <h3 className="font-semibold text-lg mb-4">General Data Portals</h3>
+              <div className="sticky top-0 bg-background/95 py-2 backdrop-blur-sm z-10">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    type="search"
+                    placeholder="Search datasets..."
+                    className="pl-10"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    disabled={isDataPending || !result}
+                  />
+                </div>
               </div>
             </div>
 
             <div className="py-6">
-              {isPending && (
+              {isDataPending && (
                 <div className="flex flex-col items-center justify-center gap-4 py-12">
                   <Loader2 className="h-12 w-12 animate-spin text-primary" />
                   <p className="text-muted-foreground">Searching for datasets...</p>
                 </div>
               )}
-              {error && !isPending && (
+              {error && !isDataPending && (
                 <Alert variant="destructive">
                   <AlertCircle className="h-4 w-4" />
                   <AlertTitle>Error</AlertTitle>
