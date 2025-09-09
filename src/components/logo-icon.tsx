@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 export function LogoIcon({ className }: { className?: string }) {
   return (
-    <div className={cn("relative flex items-center justify-center", className)}>
+    <div className={cn("relative h-full w-full", className)}>
       <Image
         src="/Geovividtext.png"
         alt="GeoVivid Logo"
