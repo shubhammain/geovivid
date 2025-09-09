@@ -1,3 +1,19 @@
+import { SiteHeader } from '@/components/site-header';
+import { HeroSection } from '@/components/hero-section';
+import { SectorsSection } from '@/components/sectors-section';
+import { SolutionsToolSection } from '@/components/solutions-tool-section';
+import { SiteFooter } from '@/components/site-footer';
+
 export default function Home() {
-  return <></>;
+  return (
+    <div className="flex min-h-screen flex-col">
+      <SiteHeader />
+      <main className="flex-1">
+        <HeroSection />
+        <SectorsSection />
+        <SolutionsToolSection />
+      </main>
+      <SiteFooter />
+    </div>
+  );
 }
