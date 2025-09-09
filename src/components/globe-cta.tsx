@@ -44,7 +44,7 @@ type GisDataResult = {
   }[];
 };
 
-export type GlobeStyle = 'day' | 'dark' | 'satellite';
+export type GlobeStyle = 'day' | 'dark' | 'satellite' | 'light';
 
 export function GlobeCta() {
   const [isPending, startTransition] = useTransition();
@@ -64,7 +64,9 @@ export function GlobeCta() {
 
   useEffect(() => {
     // Set globe style based on theme
-    setGlobeStyle(theme === 'dark' ? 'dark' : 'day');
+    if (theme) {
+      setGlobeStyle(theme === 'dark' ? 'dark' : 'light');
+    }
   }, [theme]);
 
 
@@ -222,12 +224,16 @@ export function GlobeCta() {
                 onValueChange={(value: string) => setGlobeStyle(value as GlobeStyle)}
               >
                 <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="day" id="day" />
-                  <Label htmlFor="day">Day</Label>
+                  <RadioGroupItem value="light" id="light" />
+                  <Label htmlFor="light">Light</Label>
                 </div>
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem value="dark" id="dark" />
                   <Label htmlFor="dark">Dark</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="day" id="day" />
+                  <Label htmlFor="day">Day</Label>
                 </div>
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem value="satellite" id="satellite" />
