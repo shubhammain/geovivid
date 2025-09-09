@@ -1,4 +1,10 @@
-import { GlobeCta } from "./globe-cta";
+import dynamic from 'next/dynamic';
+
+const GlobeCta = dynamic(() => import('./globe-cta').then(m => m.GlobeCta), {
+  ssr: false,
+  loading: () => <div className="absolute inset-0 mx-auto aspect-square h-full max-h-[1000px] max-w-[1000px]"></div>,
+});
+
 
 export function HeroSection() {
   return (

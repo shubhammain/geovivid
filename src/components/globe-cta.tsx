@@ -1,6 +1,7 @@
+
 'use client';
-import { useState, useTransition, useCallback } from 'react';
-import { Globe } from './globe';
+import { useState, useTransition, useCallback, useEffect } from 'react';
+import { GlobeWithPolygons, type PolygonFeature } from './globe';
 import { getGisDataAction } from '@/app/actions';
 import {
   Sheet,
@@ -32,6 +33,26 @@ export function GlobeCta() {
   const [isSheetOpen, setSheetOpen] = useState(false);
   const [clickedCountry, setClickedCountry] = useState<string | null>(null);
   const [isHovering, setHovering] = useState(false);
+  const [countryPolygons, setCountryPolygons] = useState<PolygonFeature[]>([]);
+
+  useEffect(() => {
+    // Fetch country polygons data
+    fetch(
+      'https://raw.githubusercontent.com/vasturiano/react-globe.gl/master/example/datasets/ne_110m_admin_0_countries.geojson'
+    )
+      .then(res => res.json())
+      .then(data => {
+         const features = data.features as PolygonFeature[];
+         // Example: Highlight the US initially
+         const highlighted = features.map(f => {
+            if (f.properties?.ISO_A3 === 'USA') {
+                return { ...f, fillColor: 'rgba(255, 255, 0, 0.4)', altitude: 0.01 };
+            }
+            return f;
+         })
+        setCountryPolygons(features)
+      });
+  }, []);
 
   const fetchCountryFromCoords = async (lat: number, lon: number) => {
     try {
@@ -79,7 +100,7 @@ export function GlobeCta() {
         onMouseEnter={() => setHovering(true)}
         onMouseLeave={() => setHovering(false)}
       >
-        <Globe onGlobeClick={handleGlobeClick} />
+        <GlobeWithPolygons onGlobeClick={handleGlobeClick} polygons={countryPolygons} />
         <div
           className={`pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-300 ${
             isHovering ? 'opacity-100' : 'opacity-0'
