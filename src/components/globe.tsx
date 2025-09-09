@@ -14,7 +14,7 @@ const globeStyles: Record<GlobeStyle, string> = {
   day: '//unpkg.com/three-globe/example/img/earth-day.jpg',
   dark: '//unpkg.com/three-globe/example/img/earth-dark.jpg',
   satellite: '//unpkg.com/three-globe/example/img/earth-blue-marble.jpg',
-  light: '//unpkg.com/three-globe/example/img/earth-dark.jpg', // Using dark map for grayscale effect
+  light: '//unpkg.com/three-globe/example/img/earth-political.jpg', 
 };
 
 export function Globe({
@@ -70,7 +70,7 @@ export function Globe({
       case 'dark':
         return '#8B8C65';
       case 'light':
-        return '#ADD8E6'; // Light blue for the light gray map
+        return '#888888';
       default:
         return '#4682B4';
     }
@@ -79,7 +79,7 @@ export function Globe({
   useEffect(() => {
     if (globeRef.current?.globeMaterial) {
       const material = globeRef.current.globeMaterial() as THREE.MeshPhongMaterial;
-      material.color = new THREE.Color(globeStyle === 'light' ? 0xbbbbbb : 0xffffff);
+      material.color = new THREE.Color(0xffffff);
     }
   }, [globeStyle]);
 
