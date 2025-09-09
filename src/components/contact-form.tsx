@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Send } from 'lucide-react';
-import { Card, CardContent } from './ui/card';
+import { Label } from './ui/label';
 
 const initialState = {
   success: false,
@@ -24,7 +24,7 @@ function SubmitButton() {
     <Button type="submit" disabled={pending} className="w-full">
       {pending ? (
         <>
-          <Loader2 className="mr-2" />
+          <Loader2 className="mr-2 animate-spin" />
           Sending...
         </>
       ) : (
@@ -37,7 +37,7 @@ function SubmitButton() {
   );
 }
 
-export function ContactForm() {
+export function ContactForm({ onSuccess }: { onSuccess?: () => void }) {
   const [state, formAction] = useActionState(submitContactFormAction, initialState);
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
@@ -49,6 +49,7 @@ export function ContactForm() {
         description: "Thanks for reaching out. We'll get back to you shortly.",
       });
       formRef.current?.reset();
+      onSuccess?.();
     }
     if (state.error && !state.fieldErrors) {
       toast({
@@ -57,36 +58,32 @@ export function ContactForm() {
         description: state.error,
       });
     }
-  }, [state, toast]);
+  }, [state, toast, onSuccess]);
 
   return (
-    <Card className="bg-card/50">
-      <CardContent className="p-6">
-        <form ref={formRef} action={formAction} className="space-y-4">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <label htmlFor="name" className="text-sm font-medium">Name</label>
-              <Input id="name" name="name" placeholder="Your Name" required />
-              {state.fieldErrors?.name && <p className="text-sm text-destructive">{state.fieldErrors.name}</p>}
-            </div>
-            <div className="space-y-2">
-              <label htmlFor="email" className="text-sm font-medium">Email</label>
-              <Input id="email" name="email" type="email" placeholder="your.email@example.com" required />
-              {state.fieldErrors?.email && <p className="text-sm text-destructive">{state.fieldErrors.email}</p>}
-            </div>
-          </div>
-          <div className="space-y-2">
-            <label htmlFor="company" className="text-sm font-medium">Company (Optional)</label>
-            <Input id="company" name="company" placeholder="Your Company" />
-          </div>
-          <div className="space-y-2">
-            <label htmlFor="message" className="text-sm font-medium">Message</label>
-            <Textarea id="message" name="message" placeholder="How can we help you?" required minLength={10} className="min-h-[120px]" />
-            {state.fieldErrors?.message && <p className="text-sm text-destructive">{state.fieldErrors.message}</p>}
-          </div>
-          <SubmitButton />
-        </form>
-      </CardContent>
-    </Card>
+    <form ref={formRef} action={formAction} className="space-y-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="space-y-2">
+          <Label htmlFor="name">Name</Label>
+          <Input id="name" name="name" placeholder="Your Name" required />
+          {state.fieldErrors?.name && <p className="text-sm text-destructive">{state.fieldErrors.name}</p>}
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="email">Email</Label>
+          <Input id="email" name="email" type="email" placeholder="your.email@example.com" required />
+          {state.fieldErrors?.email && <p className="text-sm text-destructive">{state.fieldErrors.email}</p>}
+        </div>
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="company">Company (Optional)</Label>
+        <Input id="company" name="company" placeholder="Your Company" />
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="message">Message</Label>
+        <Textarea id="message" name="message" placeholder="How can we help you?" required minLength={10} className="min-h-[120px]" />
+        {state.fieldErrors?.message && <p className="text-sm text-destructive">{state.fieldErrors.message}</p>}
+      </div>
+      <SubmitButton />
+    </form>
   );
 }

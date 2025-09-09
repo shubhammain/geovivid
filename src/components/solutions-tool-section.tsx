@@ -9,11 +9,11 @@ export function SolutionsToolSection() {
     <section id="solutions-tool" className="py-20 sm:py-32 bg-background border-t border-border">
       <div className="container max-w-screen-lg">
          <div className="mx-auto max-w-3xl text-center">
-            <div className="inline-flex items-center rounded-lg bg-primary/10 px-3 py-1 text-sm font-medium text-primary mb-4">
-                <Lightbulb className="h-4 w-4 mr-2" />
+            <div className="inline-flex items-center rounded-full bg-primary/10 px-4 py-2 text-sm font-medium text-primary mb-4">
+                <Lightbulb className="h-5 w-5 mr-2" />
                 AI-Powered Solutions Architect
             </div>
-            <h2 className="text-3xl font-bold tracking-tight text-primary-foreground sm:text-4xl md:text-5xl">
+            <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl md:text-5xl">
                 From Problem to Plan, Instantly
             </h2>
             <p className="mt-6 text-lg text-muted-foreground">

@@ -1,20 +1,20 @@
-import { ArrowDown } from "lucide-react";
-import { LogoIcon } from "./logo-icon";
+import { Globe } from "./globe";
 
 export function HeroSection() {
   return (
-    <section className="relative flex h-[calc(100vh-4rem)] w-full flex-col items-center justify-center overflow-hidden">
-      <div className="absolute inset-0 bg-grid-pattern opacity-10 animate-pulse" style={{ animationDuration: '10s' }}/>
-      <div className="container z-10 flex flex-col items-center text-center">
-        <LogoIcon className="h-20 w-auto text-primary animate-fade-in-up" />
-        <p className="mt-8 max-w-2xl text-lg text-muted-foreground sm:text-xl animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
+    <section className="relative flex h-screen w-full flex-col items-center justify-center overflow-hidden bg-background">
+      <div className="absolute inset-0 z-0">
+         <Globe />
+      </div>
+       <div className="absolute inset-0 z-10 bg-gradient-to-b from-transparent via-transparent to-background" />
+      <div className="container z-20 flex flex-col items-center text-center">
+        <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-6xl md:text-7xl animate-fade-in-up">
+          GeoVivid.Solutions
+        </h1>
+        <p className="mt-6 max-w-2xl text-lg text-muted-foreground sm:text-xl animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
           Pioneering Geospatial Intelligence for a Sustainable Future.
         </p>
-        <a href="#sectors" aria-label="Scroll to sectors" className="mt-12 animate-fade-in-up" style={{ animationDelay: '0.6s' }}>
-          <div className="h-12 w-12 rounded-full border border-primary/50 flex items-center justify-center animate-bounce">
-            <ArrowDown className="h-6 w-6 text-primary" />
-          </div>
-        </a>
       </div>
     </section>
   );
+}
