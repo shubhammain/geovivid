@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import createGlobe from 'cobe';
 import { useSpring } from 'react-spring';
 
@@ -38,13 +38,13 @@ export function Globe({
       height: width * 2,
       phi: 0,
       theta: 0.2,
-      dark: 1,
+      dark: 0,
       diffuse: 1.2,
-      mapSamples: 16000,
-      mapBrightness: 6,
-      baseColor: [0.3, 0.3, 0.3],
+      mapSamples: 20000,
+      mapBrightness: 2,
+      baseColor: [0.8, 0.8, 0.8],
       markerColor: [0.1, 0.8, 1],
-      glowColor: [0.2, 0.2, 0.2],
+      glowColor: [0.5, 0.5, 0.5],
       markers: markers || [],
       onRender: (state) => {
         if (!pointerInteracting.current) {
@@ -65,15 +65,16 @@ export function Globe({
 
     const handlePointerUp = (e: PointerEvent) => {
       if (
+        onGlobeClick &&
         pointerInteracting.current !== null &&
         Math.abs(pointerInteractionMovement.current - (e.clientX - pointerInteracting.current)) < 5
       ) {
         const rect = canvasRef.current!.getBoundingClientRect();
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
-        const latLon = globe.getCoords(x, y);
-        if (latLon && onGlobeClick) {
-          onGlobeClick(latLon[0], latLon[1]);
+        const [lat, lon] = globe.getCoords(x * 2, y * 2) || [];
+        if (lat !== undefined && lon !== undefined) {
+           onGlobeClick(lat, lon);
         }
       }
       pointerInteracting.current = null;

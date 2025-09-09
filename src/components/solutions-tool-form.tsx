@@ -61,7 +61,7 @@ export function SolutionsToolForm({ sectors }: { sectors: string[] }) {
 
   return (
     <div className="space-y-8">
-      <Card className="bg-card/50">
+      <Card>
         <CardHeader>
           <CardTitle>AI Solutions Advisor</CardTitle>
           <CardDescription>Describe your challenge, and our AI will architect a solution.</CardDescription>
@@ -125,11 +125,11 @@ export function SolutionsToolForm({ sectors }: { sectors: string[] }) {
       {result && (
         <Card>
             <CardHeader>
-                <Badge className="w-fit-content mb-2">{result.recommendedSector}</Badge>
+                <Badge className="w-fit-content mb-2" variant="secondary">{result.recommendedSector}</Badge>
                 <CardTitle>{result.solutionTitle}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
-                <div className="prose prose-sm prose-invert max-w-full">
+                <div className="prose prose-sm max-w-full">
                     <ReactMarkdown>{result.detailedSolution}</ReactMarkdown>
                 </div>
 
@@ -137,7 +137,7 @@ export function SolutionsToolForm({ sectors }: { sectors: string[] }) {
                     <h4 className="font-semibold mb-2">Relevant Services:</h4>
                     <div className="flex flex-wrap gap-2">
                         {result.relevantServices.map(service => (
-                            <Badge key={service} variant="secondary">{service}</Badge>
+                            <Badge key={service} variant="outline">{service}</Badge>
                         ))}
                     </div>
                 </div>

@@ -5,7 +5,7 @@ import Image from 'next/image';
 
 export function SectorsSection() {
   return (
-    <section id="sectors" className="border-t border-border bg-background py-20 sm:py-32">
+    <section id="sectors" className="border-t border-border bg-secondary/50 py-20 sm:py-32">
       <div className="container max-w-screen-xl">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
@@ -20,10 +20,10 @@ export function SectorsSection() {
           {sectors.map((sector) => (
             <Card
               key={sector.title}
-              className="group flex flex-col overflow-hidden bg-secondary/30 transition-all duration-300 hover:-translate-y-2 hover:border-primary/50 hover:shadow-2xl hover:shadow-primary/10"
+              className="group flex flex-col overflow-hidden bg-card transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl hover:shadow-primary/10"
             >
               <CardHeader className="pb-4">
-                <div className="relative mb-4 h-40 w-full overflow-hidden rounded-md">
+                <div className="relative mb-4 h-48 w-full overflow-hidden rounded-lg">
                   <Image
                     src={sector.image}
                     alt={sector.title}

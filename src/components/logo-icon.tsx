@@ -52,8 +52,8 @@ export function LogoIcon({ className }: { className?: string }) {
             y2="40"
             gradientUnits="userSpaceOnUse"
           >
-            <stop stopColor="#34D399" />
-            <stop offset="1" stopColor="#059669" />
+            <stop stopColor="#10B981" />
+            <stop offset="1" stopColor="#047857" />
           </linearGradient>
         </defs>
       </svg>
