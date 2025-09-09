@@ -31,7 +31,7 @@ export function GlobeCta() {
   const [error, setError] = useState<string | null>(null);
   const [isSheetOpen, setSheetOpen] = useState(false);
   const [clickedCountry, setClickedCountry] = useState<string | null>(null);
-  const [clickedCoords, setClickedCoords] = useState<[number, number] | null>(null);
+  const [isHovering, setHovering] = useState(false);
 
   const fetchCountryFromCoords = async (lat: number, lon: number) => {
     try {
@@ -54,7 +54,6 @@ export function GlobeCta() {
     setError(null);
     setResult(null);
     setClickedCountry(null);
-    setClickedCoords([lat, lon]);
     setSheetOpen(true);
     
     startTransition(async () => {
@@ -75,10 +74,22 @@ export function GlobeCta() {
 
   return (
     <>
-      <Globe
-        onGlobeClick={handleGlobeClick}
-        markers={clickedCoords ? [{ location: clickedCoords, size: 0.1 }] : []}
-      />
+      <div 
+        className="absolute inset-0 mx-auto aspect-square h-full max-h-[1000px] max-w-[1000px]"
+        onMouseEnter={() => setHovering(true)}
+        onMouseLeave={() => setHovering(false)}
+      >
+        <Globe onGlobeClick={handleGlobeClick} />
+        <div
+          className={`pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-300 ${
+            isHovering ? 'opacity-100' : 'opacity-0'
+          }`}
+        >
+          <div className="rounded-lg bg-background/50 px-4 py-2 text-center text-foreground backdrop-blur-sm">
+            <p>Click on the globe to explore open GIS data.</p>
+          </div>
+        </div>
+      </div>
       <Sheet open={isSheetOpen} onOpenChange={setSheetOpen}>
         <SheetContent className="w-full sm:max-w-lg">
           <ScrollArea className="h-full pr-6">

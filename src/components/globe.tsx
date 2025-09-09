@@ -1,8 +1,9 @@
 
 'use client';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import createGlobe from 'cobe';
 import { useSpring } from 'react-spring';
+import geoJson from '@/lib/countries.geo.json';
 
 export function Globe({
   onGlobeClick,
@@ -24,13 +25,19 @@ export function Globe({
       precision: 0.001,
     },
   }));
+  const [isHovering, setHovering] = useState(false);
 
   useEffect(() => {
     let phi = 0;
     let width = 0;
-    const onResize = () => canvasRef.current && (width = canvasRef.current.offsetWidth)
-    window.addEventListener('resize', onResize)
-    onResize()
+
+    const onResize = () => {
+      if (canvasRef.current) {
+        width = canvasRef.current.offsetWidth;
+      }
+    };
+    window.addEventListener('resize', onResize);
+    onResize();
 
     if (!canvasRef.current) return;
 
@@ -50,37 +57,31 @@ export function Globe({
       markers: markers || [],
       onRender: (state) => {
         if (!pointerInteracting.current) {
-          phi += 0.005
+          phi += 0.005;
         }
-        state.phi = phi + r.get()
-        state.width = width * 2
-        state.height = width * 2
+        state.phi = phi + r.get();
+        state.width = width * 2;
+        state.height = width * 2;
       },
       onPointerDown: (e) => {
-        pointerInteracting.current =
-          e.clientX - pointerInteractionMovement.current;
-        if(canvasRef.current) {
-            canvasRef.current.style.cursor = 'grabbing';
+        pointerInteracting.current = e.clientX - pointerInteractionMovement.current;
+        if (canvasRef.current) {
+          canvasRef.current.style.cursor = 'grabbing';
         }
       },
       onPointerUp: (e, coords) => {
-        if (
-          Math.abs(pointerInteractionMovement.current) < 5 &&
-          coords &&
-          onGlobeClick
-        ) {
+        if (Math.abs(pointerInteractionMovement.current) < 5 && coords && onGlobeClick) {
           onGlobeClick(coords[0], coords[1]);
         }
-
         pointerInteracting.current = null;
-        if(canvasRef.current) {
-            canvasRef.current.style.cursor = 'grab';
+        if (canvasRef.current) {
+          canvasRef.current.style.cursor = 'grab';
         }
       },
       onPointerOut: () => {
         pointerInteracting.current = null;
-        if(canvasRef.current) {
-            canvasRef.current.style.cursor = 'grab';
+        if (canvasRef.current) {
+          canvasRef.current.style.cursor = 'grab';
         }
       },
       onPointerMove: (e) => {
@@ -94,16 +95,28 @@ export function Globe({
       },
     });
 
-    setTimeout(() => canvasRef.current && (canvasRef.current.style.opacity = '1'))
+    // Add polygons
+    const ctx = canvasRef.current.getContext('2d');
+    if (ctx) {
+        const path = new Path2D(geoJson.features[0].geometry.coordinates[0][0].map((p: any) => `${p[0]},${p[1]}`).join('L'));
+        ctx.stroke(path);
+    }
+    
+
+    setTimeout(() => canvasRef.current && (canvasRef.current.style.opacity = '1'));
 
     return () => {
-        globeRef.current?.destroy();
-        window.removeEventListener('resize', onResize);
-    }
+      globeRef.current?.destroy();
+      window.removeEventListener('resize', onResize);
+    };
   }, [api, markers, onGlobeClick, r]);
 
   return (
-    <div className="absolute inset-0 mx-auto aspect-square h-full max-h-[1000px] max-w-[1000px]">
+    <div
+      className="absolute inset-0 mx-auto aspect-square h-full max-h-[1000px] max-w-[1000px]"
+      onMouseEnter={() => setHovering(true)}
+      onMouseLeave={() => setHovering(false)}
+    >
       <canvas
         ref={canvasRef}
         className="h-full w-full opacity-0 transition-opacity duration-500"
