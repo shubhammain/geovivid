@@ -75,7 +75,7 @@ export function Globe({
   return (
     <div
       ref={containerRef}
-      className="absolute inset-0 mx-auto aspect-square w-full max-w-full"
+      className="absolute inset-0 mx-auto aspect-square h-full max-h-[1000px] max-w-[1000px]"
     >
       <GlobeImpl
         ref={globeRef}
