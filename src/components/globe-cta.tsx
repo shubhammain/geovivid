@@ -65,14 +65,14 @@ export function GlobeCta() {
   useEffect(() => {
     // Set globe style based on theme
     if (theme) {
-      setGlobeStyle(theme === 'dark' ? 'dark' : 'day');
+        setGlobeStyle(theme === 'dark' ? 'dark' : 'day');
     }
   }, [theme]);
 
 
   useEffect(() => {
     fetch(
-      'https://raw.githubusercontent.com/geovivid/india-geojson/main/world-countries-with-official-india.json'
+      'https://raw.githubusercontent.com/vasturiano/react-globe.gl/master/example/datasets/ne_110m_admin_0_countries.geojson'
     )
       .then(res => res.json())
       .then(data => {
