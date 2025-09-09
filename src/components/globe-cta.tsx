@@ -34,54 +34,31 @@ export function GlobeCta() {
   const [clickedCountry, setClickedCountry] = useState<string | null>(null);
   const [isHovering, setHovering] = useState(false);
   const [countryPolygons, setCountryPolygons] = useState<PolygonFeature[]>([]);
+  const [highlightedFeature, setHighlightedFeature] = useState<PolygonFeature | null>(null);
+
 
   useEffect(() => {
-    // Fetch country polygons data
     fetch(
       'https://raw.githubusercontent.com/vasturiano/react-globe.gl/master/example/datasets/ne_110m_admin_0_countries.geojson'
     )
       .then(res => res.json())
       .then(data => {
          const features = data.features as PolygonFeature[];
-         // Example: Highlight the US initially
-         const highlighted = features.map(f => {
-            if (f.properties?.ISO_A3 === 'USA') {
-                return { ...f, fillColor: 'rgba(255, 255, 0, 0.4)', altitude: 0.01 };
-            }
-            return f;
-         })
-        setCountryPolygons(features)
+        setCountryPolygons(features);
       });
   }, []);
 
-  const fetchCountryFromCoords = async (lat: number, lon: number) => {
-    try {
-      const response = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=3&accept-language=en`
-      );
-      if (!response.ok) {
-        throw new Error('Failed to fetch country data');
-      }
-      const data = await response.json();
-      return data.address?.country;
-    } catch (err) {
-      console.error(err);
-      setError('Could not determine the country for the selected location.');
-      return null;
-    }
-  };
-
-  const handleGlobeClick = useCallback((lat: number, lon: number) => {
+  const handleCountryClick = useCallback((feature: PolygonFeature) => {
+    const countryName = feature.properties?.ADMIN;
     setError(null);
     setResult(null);
-    setClickedCountry(null);
+    setClickedCountry(countryName);
+    setHighlightedFeature({ ...feature, fillColor: 'rgba(44, 222, 182, 0.4)', altitude: 0.015 });
     setSheetOpen(true);
     
     startTransition(async () => {
-      const country = await fetchCountryFromCoords(lat, lon);
-      if (country) {
-        setClickedCountry(country);
-        const res = await getGisDataAction({ country });
+      if (countryName) {
+        const res = await getGisDataAction({ country: countryName });
         if (res.error) {
           setError(res.error);
         } else if (res.data) {
@@ -93,25 +70,42 @@ export function GlobeCta() {
     });
   }, []);
 
+  const polygonsWithHighlight = useMemo(() => {
+     if (!highlightedFeature) return countryPolygons;
+     const featureId = highlightedFeature.properties?.ISO_A3;
+     return countryPolygons.map(f => 
+       f.properties?.ISO_A3 === featureId ? highlightedFeature : f
+     );
+  }, [countryPolygons, highlightedFeature]);
+
+
   return (
     <>
       <div 
-        className="absolute inset-0 mx-auto aspect-square h-full max-h-[1000px] max-w-[1000px]"
+        className="absolute inset-0 mx-auto aspect-square h-full max-h-[1000px] max-w-[1000px] cursor-pointer"
         onMouseEnter={() => setHovering(true)}
         onMouseLeave={() => setHovering(false)}
       >
-        <GlobeWithPolygons onGlobeClick={handleGlobeClick} polygons={countryPolygons} />
+        <GlobeWithPolygons 
+            onClick={handleCountryClick}
+            polygons={polygonsWithHighlight} 
+        />
         <div
           className={`pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-300 ${
             isHovering ? 'opacity-100' : 'opacity-0'
           }`}
         >
           <div className="rounded-lg bg-background/50 px-4 py-2 text-center text-foreground backdrop-blur-sm">
-            <p>Click on the globe to explore open GIS data.</p>
+            <p>Click on a country to explore open GIS data.</p>
           </div>
         </div>
       </div>
-      <Sheet open={isSheetOpen} onOpenChange={setSheetOpen}>
+      <Sheet open={isSheetOpen} onOpenChange={(isOpen) => {
+          setSheetOpen(isOpen);
+          if (!isOpen) {
+            setHighlightedFeature(null);
+          }
+      }}>
         <SheetContent className="w-full sm:max-w-lg">
           <ScrollArea className="h-full pr-6">
             <SheetHeader className="text-left">
