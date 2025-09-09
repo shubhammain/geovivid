@@ -42,7 +42,7 @@ export function Globe({
     };
     handleResize();
     window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', handleResize);
   }, []);
 
   useEffect(() => {
@@ -78,10 +78,10 @@ export function Globe({
       ref={containerRef}
       className="absolute inset-0 mx-auto aspect-square h-full max-h-[1000px] max-w-[1000px]"
     >
-      {dimensions && <GlobeImpl
+      <GlobeImpl
         ref={globeRef}
-        width={dimensions.width}
-        height={dimensions.height}
+        width={dimensions?.width}
+        height={dimensions?.height}
         backgroundColor="rgba(0,0,0,0)"
         globeImageUrl={globeStyles[globeStyle as Exclude<GlobeStyle, 'light'>]}
         bumpImageUrl="//unpkg.com/three-globe/example/img/earth-topology.png"
@@ -97,7 +97,7 @@ export function Globe({
         polygonSideColor={() => 'rgba(0,0,0,0)'}
         polygonAltitude={alt}
         polygonsTransitionDuration={300}
-      />}
+      />
     </div>
   );
 }
