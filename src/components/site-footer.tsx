@@ -1,7 +1,7 @@
 import { LogoIcon } from "./logo-icon";
 
 export function SiteFooter() {
-  const currentYear = new Date().getFullYear();
+  const currentYear = 2024;
   return (
     <footer className="border-t border-border">
       <div className="container flex flex-col items-center justify-between gap-4 py-10 md:h-24 md:flex-row md:py-0">
