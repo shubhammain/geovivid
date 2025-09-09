@@ -10,7 +10,7 @@ export type PolygonFeature = Polygon & {
   altitude?: number;
 };
 
-const globeStyles: Record<Exclude<GlobeStyle, 'light'>, string> = {
+const globeStyles: Record<Exclude<GlobeStyle, 'day'>, string> = {
   day: '//unpkg.com/three-globe/example/img/earth-day.jpg',
   dark: '//unpkg.com/three-globe/example/img/earth-dark.jpg',
   satellite: '//unpkg.com/three-globe/example/img/earth-blue-marble.jpg',
@@ -30,9 +30,6 @@ export function Globe({
   const globeRef = useRef<GlobeMethods | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [dimensions, setDimensions] = useState<{ width: number; height: number } | null>(null);
-
-  // NEW: claimed India boundary state
-  const [indiaClaimed, setIndiaClaimed] = useState<PolygonFeature[]>([]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -62,27 +59,6 @@ export function Globe({
     }
   }, [autoRotate]);
 
-  // NEW: fetch India claimed boundary (GeoJSON Feature or FeatureCollection)
-  useEffect(() => {
-    fetch('/geo/india_claimed.geojson', { cache: 'force-cache' })
-      .then(r => r.json())
-      .then((fc) => {
-        const feats = fc.type === 'FeatureCollection' ? fc.features : [fc];
-        // Optional styling for globe.gl
-        const styled = feats.map((f: any) => ({
-          ...f,
-          fillColor: 'rgba(26,77,46,0.25)',   // matches your theme
-          altitude: 0.005,
-          properties: { name: 'India (claimed)', ...(f.properties || {}) }
-        }));
-        setIndiaClaimed(styled);
-      })
-      .catch(() => {
-        // silently ignore if file missing
-        setIndiaClaimed([]);
-      });
-  }, []);
-
   const stroke = () => '#1A4D2E';
   const fill = (f: PolygonFeature) => f.fillColor ?? 'rgba(26,77,46,0.25)';
   const alt = (f: PolygonFeature) => f.altitude ?? 0.005;
@@ -96,12 +72,6 @@ export function Globe({
     }
   }, [globeStyle]);
 
-  // Merge your incoming polygons with India claimed boundary
-  const mergedPolys = useMemo(
-    () => [...indiaClaimed, ...polygons],
-    [indiaClaimed, polygons]
-  );
-
   return (
     <div
       ref={containerRef}
@@ -112,17 +82,15 @@ export function Globe({
         width={dimensions?.width}
         height={dimensions?.height}
         backgroundColor="rgba(0,0,0,0)"
-        globeImageUrl={globeStyles[globeStyle as Exclude<GlobeStyle, 'light'>]}
+        globeImageUrl={globeStyles[globeStyle as Exclude<GlobeStyle, 'day'>]}
         bumpImageUrl="//unpkg.com/three-globe/example/img/earth-topology.png"
         showAtmosphere
         atmosphereColor={atmosphereColor}
         atmosphereAltitude={0.25}
 
-        // polygon click stays the same
         onPolygonClick={onClick}
 
-        // IMPORTANT: use the claimed boundary feature(s)
-        polygonsData={mergedPolys}
+        polygonsData={polygons}
         polygonStrokeColor={stroke}
         polygonCapColor={fill}
         polygonSideColor={() => 'rgba(0,0,0,0)'}
