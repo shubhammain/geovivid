@@ -6,7 +6,7 @@ export function LogoIcon({ className }: { className?: string }) {
     <img
       src="/Geovividtext.png"
       alt="GeoVivid Logo"
-      className={cn("h-full w-auto", className)}
+      className={cn("h-auto w-full", className)}
     />
   );
 }
