@@ -72,7 +72,7 @@ export function GlobeCta() {
 
   useEffect(() => {
     fetch(
-      'https://raw.githubusercontent.com/geovivid/india-geojson/main/india_country_plus_neighbors_corrected.geojson'
+      'https://raw.githubusercontent.com/vasturiano/react-globe.gl/master/example/datasets/ne_110m_admin_0_countries.geojson'
     )
       .then(res => res.json())
       .then(data => {
