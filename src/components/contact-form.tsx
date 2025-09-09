@@ -1,5 +1,5 @@
 'use client';
-import { useFormStatus, useActionState } from 'react-dom';
+import { useFormStatus, useFormState } from 'react-dom';
 import { submitContactFormAction } from '@/app/actions';
 import { useEffect, useRef } from 'react';
 
@@ -16,8 +16,28 @@ const initialState = {
   fieldErrors: null,
 };
 
+function SubmitButton() {
+    const { pending } = useFormStatus();
+
+    return (
+      <Button type="submit" disabled={pending} size="lg" className="w-full sm:w-auto">
+        {pending ? (
+          <>
+            <Loader2 className="mr-2 animate-spin" />
+            Sending...
+          </>
+        ) : (
+          <>
+            <Send className="mr-2" />
+            Send Message
+          </>
+        )}
+      </Button>
+    );
+  }
+
 export function ContactForm() {
-  const [state, formAction] = useActionState(submitContactFormAction, initialState);
+  const [state, formAction] = useFormState(submitContactFormAction, initialState);
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -37,26 +57,6 @@ export function ContactForm() {
       });
     }
   }, [state, toast]);
-
-  function SubmitButton() {
-    const { pending } = useFormStatus();
-
-    return (
-      <Button type="submit" disabled={pending} size="lg" className="w-full sm:w-auto">
-        {pending ? (
-          <>
-            <Loader2 className="mr-2 animate-spin" />
-            Sending...
-          </>
-        ) : (
-          <>
-            <Send className="mr-2" />
-            Send Message
-          </>
-        )}
-      </Button>
-    );
-  }
 
   return (
     <form ref={formRef} action={formAction} className="mx-auto max-w-xl space-y-4">
