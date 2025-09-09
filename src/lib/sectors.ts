@@ -1,5 +1,17 @@
 import {
   type LucideIcon,
+  Landmark,
+  Building,
+  TreePine,
+  Tractor,
+  TowerControl,
+  Network,
+  Car,
+  Shield,
+  Mountain,
+  HeartPulse,
+  Book,
+  Trash2,
 } from 'lucide-react';
 
 export type Sector = {
@@ -15,7 +27,7 @@ export const sectors: Sector[] = [
   {
     title: 'Land & Property',
     description: 'Digitization, mapping, and valuation for modern land management.',
-    icon: {} as LucideIcon,
+    icon: Landmark,
     details: [
       'Land Records Digitization',
       'Cadastral Mapping & Ownership Verification',
@@ -24,13 +36,13 @@ export const sectors: Sector[] = [
       'Land Use/Land Cover Classification',
       'Geo-enabled Title Verification',
     ],
-    image: 'https://picsum.photos/800/600?random=1',
+    image: 'https://picsum.photos/seed/land/800/600',
     aiHint: 'map city',
   },
   {
     title: 'Urban Development',
     description: 'Building smart cities with data-driven planning and management.',
-    icon: {} as LucideIcon,
+    icon: Building,
     details: [
       'Zonal Planning & Development Control',
       'Smart Utility Management',
@@ -39,13 +51,13 @@ export const sectors: Sector[] = [
       'Citizen Engagement Platforms',
       '3D City Models / Digital Twins',
     ],
-    image: 'https://picsum.photos/800/600?random=2',
+    image: 'https://picsum.photos/seed/urban/800/600',
     aiHint: 'modern city',
   },
   {
     title: 'Environment',
     description: 'Protecting natural resources with advanced monitoring.',
-    icon: {} as LucideIcon,
+    icon: TreePine,
     details: [
       'Forestry & Green Cover Monitoring',
       'Water Resource Management',
@@ -54,13 +66,13 @@ export const sectors: Sector[] = [
       'Climate Change Impact Studies',
       'Carbon Footprint Tracking',
     ],
-    image: 'https://picsum.photos/800/600?random=3',
+    image: 'https://picsum.photos/seed/environment/800/600',
     aiHint: 'forest aerial',
   },
   {
     title: 'Agriculture',
     description: 'Enhancing yields and efficiency with precision technology.',
-    icon: {} as LucideIcon,
+    icon: Tractor,
     details: [
       'Precision Agriculture',
       'Soil Health & Fertility Mapping',
@@ -69,13 +81,13 @@ export const sectors: Sector[] = [
       'Crop Insurance Verification',
       'Village & Panchayat Asset Mapping',
     ],
-    image: 'https://picsum.photos/800/600?random=4',
+    image: 'https://picsum.photos/seed/agriculture/800/600',
     aiHint: 'farm aerial',
   },
   {
     title: 'Utilities & Infrastructure',
     description: 'Optimizing essential networks for reliability and performance.',
-    icon: {} as LucideIcon,
+    icon: TowerControl,
     details: [
       'Power Distribution Mapping',
       'Telecom Network Optimization',
@@ -84,13 +96,13 @@ export const sectors: Sector[] = [
       'Renewable Energy Site Selection',
       'Asset Maintenance & Lifecycle Tracking',
     ],
-    image: 'https://picsum.photos/800/600?random=5',
+    image: 'https://picsum.photos/seed/utilities/800/600',
     aiHint: 'power lines',
   },
   {
     title: 'Transportation & Logistics',
     description: 'Creating smarter, more efficient mobility and supply chains.',
-    icon: {} as LucideIcon,
+    icon: Car,
     details: [
       'Road Network Mapping',
       'Public Transit Planning',
@@ -99,13 +111,13 @@ export const sectors: Sector[] = [
       'Port & Airport Logistics',
       'Traffic Congestion Management',
     ],
-    image: 'https://picsum.photos/800/600?random=6',
+    image: 'https://picsum.photos/seed/transport/800/600',
     aiHint: 'highway interchange',
   },
   {
     title: 'Heritage & Tourism',
     description: 'Preserving culture and enhancing visitor experiences.',
-    icon: {} as LucideIcon,
+    icon: Landmark,
     details: [
       'Temple & Heritage Mapping',
       'Digital Tourism Platforms',
@@ -114,13 +126,13 @@ export const sectors: Sector[] = [
       'Geo-tagged Donation & Pilgrimage Apps',
       '3D Reconstructions & Virtual Tours',
     ],
-    image: 'https://picsum.photos/800/600?random=7',
+    image: 'https://picsum.photos/seed/heritage/800/600',
     aiHint: 'historic temple',
   },
   {
     title: 'Defense & Security',
     description: 'Strengthening national security with geospatial intelligence.',
-    icon: {} as LucideIcon,
+    icon: Shield,
     details: [
       'Border Surveillance Mapping',
       'Base & Asset Mapping',
@@ -128,13 +140,13 @@ export const sectors: Sector[] = [
       'Critical Infrastructure Security',
       'Crime Pattern Analysis',
     ],
-    image: 'https://picsum.photos/800/600?random=8',
+    image: 'https://picsum.photos/seed/defense/800/600',
     aiHint: 'satellite dish',
   },
   {
     title: 'Mining',
     description: 'Sustainable extraction from exploration to reclamation.',
-    icon: {} as LucideIcon,
+    icon: Mountain,
     details: [
       'Mineral Exploration Mapping',
       'Mine Planning & Monitoring',
@@ -142,13 +154,13 @@ export const sectors: Sector[] = [
       'Oil & Gas Asset Mapping',
       'Rehabilitation Planning',
     ],
-    image: 'https://picsum.photos/800/600?random=9',
+    image: 'https://picsum.photos/seed/mining/800/600',
     aiHint: 'open-pit mine',
   },
   {
     title: 'Healthcare',
     description: 'Improving public health outcomes with spatial analytics.',
-    icon: {} as LucideIcon,
+    icon: HeartPulse,
     details: [
       'Disease Outbreak Mapping',
       'Healthcare Accessibility Analysis',
@@ -156,32 +168,32 @@ export const sectors: Sector[] = [
       'Health Facility Asset Mapping',
       'Environmental Health Monitoring',
     ],
-    image: 'https://picsum.photos/800/600?random=10',
+    image: 'https://picsum.photos/seed/healthcare/800/600',
     aiHint: 'hospital exterior',
   },
   {
     title: 'Education & Research',
     description: 'Empowering learning and discovery with geospatial data.',
-    icon: {} as LucideIcon,
+    icon: Book,
     details: [
       'School Distribution & Accessibility',
       'GIS in Research & Academia',
       'EdTech + GIS Platforms',
     ],
-    image: 'https://picsum.photos/800/600?random=11',
+    image: 'https://picsum.photos/seed/education/800/600',
     aiHint: 'university campus',
   },
   {
     title: 'Waste Management',
     description: 'Building circular economies through intelligent waste solutions.',
-    icon: {} as LucideIcon,
+    icon: Trash2,
     details: [
       'Smart Waste Collection',
       'Dumpyard & Landfill Mapping',
       'E-Waste & Hazardous Waste Tracking',
       'Circular Economy Models',
     ],
-    image: 'https://picsum.photos/800/600?random=12',
+    image: 'https://picsum.photos/seed/waste/800/600',
     aiHint: 'recycling plant',
   },
 ];

@@ -1,6 +1,7 @@
 'use server';
 
 import { getSolutionDetails, GetSolutionDetailsInput } from '@/ai/flows/get-solution-details';
+import { getGisData, GetGisDataInput } from '@/ai/flows/get-gis-data';
 import { z } from 'zod';
 import { Resend } from 'resend';
 
@@ -15,6 +16,17 @@ export async function getSolutionDetailsAction(input: GetSolutionDetailsInput) {
     return { error: e.message || 'An unknown error occurred while finding a solution.' };
   }
 }
+
+export async function getGisDataAction(input: GetGisDataInput) {
+    try {
+      const data = await getGisData(input);
+      return { data };
+    } catch (e: any) {
+      console.error(e);
+      return { error: e.message || 'An unknown error occurred while fetching GIS data.' };
+    }
+}
+
 
 const contactSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),

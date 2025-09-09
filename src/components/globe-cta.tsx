@@ -1,0 +1,128 @@
+'use client';
+import { useState, useTransition } from 'react';
+import { Globe } from './globe';
+import { getGisDataAction } from '@/app/actions';
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+} from '@/components/ui/sheet';
+import { Alert, AlertDescription, AlertTitle } from './ui/alert';
+import { Badge } from './ui/badge';
+import { Button } from './ui/button';
+import { ScrollArea } from './ui/scroll-area';
+import { Loader2, Database, Map, LinkIcon } from 'lucide-react';
+
+type GisDataResult = {
+  country: string;
+  dataSources: {
+    name: string;
+    description: string;
+    url: string;
+    category: string;
+  }[];
+};
+
+export function GlobeCta() {
+  const [isPending, startTransition] = useTransition();
+  const [result, setResult] = useState<GisDataResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [isSheetOpen, setSheetOpen] = useState(false);
+  const [clickedCountry, setClickedCountry] = useState<string | null>(null);
+  const [clickedCoords, setClickedCoords] = useState<[number, number] | null>(null);
+
+  const fetchCountryFromCoords = async (lat: number, lon: number) => {
+    try {
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=3&accept-language=en`
+      );
+      if (!response.ok) {
+        throw new Error('Failed to fetch country data');
+      }
+      const data = await response.json();
+      return data.address?.country;
+    } catch (err) {
+      console.error(err);
+      setError('Could not determine the country for the selected location.');
+      return null;
+    }
+  };
+
+  const handleGlobeClick = async (lat: number, lon: number) => {
+    setError(null);
+    setResult(null);
+    setClickedCoords([lat, lon]);
+    setSheetOpen(true);
+    startTransition(async () => {
+      const country = await fetchCountryFromCoords(lat, lon);
+      if (country) {
+        setClickedCountry(country);
+        const res = await getGisDataAction({ country });
+        if (res.error) {
+          setError(res.error);
+        } else if (res.data) {
+          setResult(res.data);
+        }
+      } else {
+        setError('Could not identify the country. Please try a different location.');
+      }
+    });
+  };
+
+  return (
+    <>
+      <Globe
+        onGlobeClick={handleGlobeClick}
+        markers={clickedCoords ? [{ location: clickedCoords, size: 0.1 }] : []}
+      />
+      <Sheet open={isSheetOpen} onOpenChange={setSheetOpen}>
+        <SheetContent className="w-full sm:max-w-lg">
+          <ScrollArea className="h-full pr-6">
+            <SheetHeader className="text-left">
+              <SheetTitle className="text-2xl">
+                Open GIS Data Explorer
+              </SheetTitle>
+              {isPending && clickedCountry && <SheetDescription>Fetching data for {clickedCountry}...</SheetDescription>}
+              {result && <SheetDescription>Showing top open data sources for {result.country}.</SheetDescription>}
+            </SheetHeader>
+            <div className="py-6">
+              {isPending && (
+                <div className="flex flex-col items-center justify-center gap-4 py-12">
+                  <Loader2 className="h-12 w-12 animate-spin text-primary" />
+                  <p className="text-muted-foreground">Searching for datasets...</p>
+                </div>
+              )}
+              {error && (
+                <Alert variant="destructive">
+                  <AlertTitle>Error</AlertTitle>
+                  <AlertDescription>{error}</AlertDescription>
+                </Alert>
+              )}
+              {result && (
+                <div className="space-y-6">
+                  {result.dataSources.map((source, index) => (
+                    <div key={index} className="rounded-lg border bg-card/50 p-4">
+                      <div className="flex items-start justify-between">
+                         <h3 className="font-semibold text-foreground pr-2">{source.name}</h3>
+                         <Badge variant="secondary" className="whitespace-nowrap">{source.category}</Badge>
+                      </div>
+                      <p className="mt-2 text-sm text-muted-foreground">{source.description}</p>
+                      <Button asChild size="sm" variant="link" className="px-0 mt-2">
+                        <a href={source.url} target="_blank" rel="noopener noreferrer">
+                          <LinkIcon className="mr-2 h-4 w-4" />
+                          Visit Source
+                        </a>
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </ScrollArea>
+        </SheetContent>
+      </Sheet>
+    </>
+  );
+}
