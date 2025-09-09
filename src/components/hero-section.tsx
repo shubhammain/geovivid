@@ -1,3 +1,4 @@
+'use client';
 import dynamic from 'next/dynamic';
 
 const GlobeCta = dynamic(() => import('./globe-cta').then(m => m.GlobeCta), {
@@ -8,7 +9,8 @@ const GlobeCta = dynamic(() => import('./globe-cta').then(m => m.GlobeCta), {
 
 export function HeroSection() {
   return (
-    <section className="relative flex h-screen w-full flex-col items-center justify-center overflow-hidden bg-background">
+    <section className="relative grid h-screen w-full place-items-center overflow-hidden bg-background">
+      {/* Both children will be in the same grid cell, centered */}
       <div className="container relative z-10 flex flex-col items-center text-center">
         <h1 className="animate-fade-in-up text-4xl font-bold tracking-tight text-foreground sm:text-6xl md:text-7xl">
           GeoVivid

@@ -10,7 +10,7 @@ export type PolygonFeature = Polygon & {
   altitude?: number;
 };
 
-const globeStyles: Record<Exclude<GlobeStyle, 'day'>, string> = {
+const globeStyles: Record<Exclude<GlobeStyle, 'light'>, string> = {
   day: '//unpkg.com/three-globe/example/img/earth-day.jpg',
   dark: '//unpkg.com/three-globe/example/img/earth-dark.jpg',
   satellite: '//unpkg.com/three-globe/example/img/earth-blue-marble.jpg',
@@ -82,7 +82,7 @@ export function Globe({
         width={dimensions?.width}
         height={dimensions?.height}
         backgroundColor="rgba(0,0,0,0)"
-        globeImageUrl={globeStyles[globeStyle as Exclude<GlobeStyle, 'day'>]}
+        globeImageUrl={globeStyles[globeStyle as Exclude<GlobeStyle, 'light'>]}
         bumpImageUrl="//unpkg.com/three-globe/example/img/earth-topology.png"
         showAtmosphere
         atmosphereColor={atmosphereColor}
