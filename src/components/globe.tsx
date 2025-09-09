@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import GlobeImpl, { GlobeMethods, type Polygon } from 'react-globe.gl';
+import * as THREE from 'three';
 import type { GlobeStyle } from './globe-cta';
 
 export type PolygonFeature = Polygon & {
@@ -77,8 +78,8 @@ export function Globe({
   
   useEffect(() => {
     if (globeRef.current?.globeMaterial) {
-      const material = globeRef.current.globeMaterial();
-      material.color = new (await import('three')).Color(globeStyle === 'light' ? 0xbbbbbb : 0xffffff);
+      const material = globeRef.current.globeMaterial() as THREE.MeshPhongMaterial;
+      material.color = new THREE.Color(globeStyle === 'light' ? 0xbbbbbb : 0xffffff);
     }
   }, [globeStyle]);
 
