@@ -5,7 +5,7 @@ export function LogoIcon({ className }: { className?: string }) {
   return (
     <div className={cn("flex items-center justify-center", className)}>
       <img
-        src="/GVNEWTEXT.svg"      // exact SVG, served as-is from /public
+        src="/logo.png"
         alt="GeoVivid Logo"
         className="block h-auto w-auto"
         loading="eager"
