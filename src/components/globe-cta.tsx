@@ -1,5 +1,5 @@
 'use client';
-import { useState, useTransition, useCallback, useEffect, useMemo } from 'react';
+import { useState, useTransition, useCallback, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import { getGisDataAction } from '@/app/actions';
 import {
@@ -44,7 +44,7 @@ type GisDataResult = {
   }[];
 };
 
-export type GlobeStyle = 'day' | 'dark' | 'satellite' | 'light';
+export type GlobeStyle = 'day' | 'dark' | 'satellite';
 
 export function GlobeCta() {
   const [isPending, startTransition] = useTransition();
@@ -72,7 +72,7 @@ export function GlobeCta() {
 
   useEffect(() => {
     fetch(
-      'https://raw.githubusercontent.com/vasturiano/react-globe.gl/master/example/datasets/ne_110m_admin_0_countries.geojson'
+      'https://raw.githubusercontent.com/geovivid/india-geojson/main/india_country_plus_neighbors_corrected.geojson'
     )
       .then(res => res.json())
       .then(data => {
