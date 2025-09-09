@@ -13,7 +13,7 @@ import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { ScrollArea } from './ui/scroll-area';
-import { Loader2, LinkIcon } from 'lucide-react';
+import { Loader2, Link as LinkIcon } from 'lucide-react';
 
 type GisDataResult = {
   country: string;
@@ -35,6 +35,7 @@ export function GlobeCta() {
 
   const fetchCountryFromCoords = async (lat: number, lon: number) => {
     try {
+      // Use a reverse geocoding service to get country name from coordinates
       const response = await fetch(
         `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=3&accept-language=en`
       );
@@ -50,7 +51,7 @@ export function GlobeCta() {
     }
   };
 
-  const handleGlobeClick = async (lat: number, lon: number) => {
+  const handleGlobeClick = (lat: number, lon: number) => {
     setError(null);
     setResult(null);
     setClickedCountry(null);
@@ -68,7 +69,7 @@ export function GlobeCta() {
           setResult(res.data);
         }
       } else {
-        setError('Could not identify the country. Please try a different location.');
+         setError('Could not identify the country. Please try a different location.');
       }
     });
   };

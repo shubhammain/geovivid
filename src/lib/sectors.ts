@@ -36,7 +36,7 @@ export const sectors: Sector[] = [
       'Land Use/Land Cover Classification',
       'Geo-enabled Title Verification',
     ],
-    image: 'https://picsum.photos/seed/land/800/600',
+    image: 'https://picsum.photos/seed/land-map/800/600',
     aiHint: 'map city',
   },
   {
@@ -51,7 +51,7 @@ export const sectors: Sector[] = [
       'Citizen Engagement Platforms',
       '3D City Models / Digital Twins',
     ],
-    image: 'https://picsum.photos/seed/urban/800/600',
+    image: 'https://picsum.photos/seed/city-planning/800/600',
     aiHint: 'modern city',
   },
   {
@@ -66,7 +66,7 @@ export const sectors: Sector[] = [
       'Climate Change Impact Studies',
       'Carbon Footprint Tracking',
     ],
-    image: 'https://picsum.photos/seed/environment/800/600',
+    image: 'https://picsum.photos/seed/forest-aerial/800/600',
     aiHint: 'forest aerial',
   },
   {
@@ -81,7 +81,7 @@ export const sectors: Sector[] = [
       'Crop Insurance Verification',
       'Village & Panchayat Asset Mapping',
     ],
-    image: 'https://picsum.photos/seed/agriculture/800/600',
+    image: 'https://picsum.photos/seed/farm-aerial/800/600',
     aiHint: 'farm aerial',
   },
   {
@@ -96,7 +96,7 @@ export const sectors: Sector[] = [
       'Renewable Energy Site Selection',
       'Asset Maintenance & Lifecycle Tracking',
     ],
-    image: 'https://picsum.photos/seed/utilities/800/600',
+    image: 'https://picsum.photos/seed/power-lines/800/600',
     aiHint: 'power lines',
   },
   {
@@ -111,7 +111,7 @@ export const sectors: Sector[] = [
       'Port & Airport Logistics',
       'Traffic Congestion Management',
     ],
-    image: 'https://picsum.photos/seed/transport/800/600',
+    image: 'https://picsum.photos/seed/highway-interchange/800/600',
     aiHint: 'highway interchange',
   },
   {
@@ -126,7 +126,7 @@ export const sectors: Sector[] = [
       'Geo-tagged Donation & Pilgrimage Apps',
       '3D Reconstructions & Virtual Tours',
     ],
-    image: 'https://picsum.photos/seed/heritage/800/600',
+    image: 'https://picsum.photos/seed/historic-temple/800/600',
     aiHint: 'historic temple',
   },
   {
@@ -140,7 +140,7 @@ export const sectors: Sector[] = [
       'Critical Infrastructure Security',
       'Crime Pattern Analysis',
     ],
-    image: 'https://picsum.photos/seed/defense/800/600',
+    image: 'https://picsum.photos/seed/satellite-dish/800/600',
     aiHint: 'satellite dish',
   },
   {
@@ -154,7 +154,7 @@ export const sectors: Sector[] = [
       'Oil & Gas Asset Mapping',
       'Rehabilitation Planning',
     ],
-    image: 'https://picsum.photos/seed/mining/800/600',
+    image: 'https://picsum.photos/seed/open-pit-mine/800/600',
     aiHint: 'open-pit mine',
   },
   {
@@ -168,7 +168,7 @@ export const sectors: Sector[] = [
       'Health Facility Asset Mapping',
       'Environmental Health Monitoring',
     ],
-    image: 'https://picsum.photos/seed/healthcare/800/600',
+    image: 'https://picsum.photos/seed/hospital-building/800/600',
     aiHint: 'hospital exterior',
   },
   {
@@ -180,7 +180,7 @@ export const sectors: Sector[] = [
       'GIS in Research & Academia',
       'EdTech + GIS Platforms',
     ],
-    image: 'https://picsum.photos/seed/education/800/600',
+    image: 'https://picsum.photos/seed/university-library/800/600',
     aiHint: 'university campus',
   },
   {
@@ -193,7 +193,7 @@ export const sectors: Sector[] = [
       'E-Waste & Hazardous Waste Tracking',
       'Circular Economy Models',
     ],
-    image: 'https://picsum.photos/seed/waste/800/600',
+    image: 'https://picsum.photos/seed/recycling-plant/800/600',
     aiHint: 'recycling plant',
   },
 ];
