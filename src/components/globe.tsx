@@ -12,6 +12,7 @@ export function Globe({
   markers?: { location: [number, number]; size: number }[];
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const globeRef = useRef<any>(null);
   const pointerInteracting = useRef<number | null>(null);
   const pointerInteractionMovement = useRef(0);
   const [{ r }, api] = useSpring(() => ({
@@ -27,18 +28,13 @@ export function Globe({
   useEffect(() => {
     let phi = 0;
     let width = 0;
-
-    const onResize = () => {
-      if (canvasRef.current) {
-        width = canvasRef.current.offsetWidth;
-      }
-    };
-    window.addEventListener('resize', onResize);
-    onResize();
+    const onResize = () => canvasRef.current && (width = canvasRef.current.offsetWidth)
+    window.addEventListener('resize', onResize)
+    onResize()
 
     if (!canvasRef.current) return;
 
-    const globe = createGlobe(canvasRef.current, {
+    globeRef.current = createGlobe(canvasRef.current, {
       devicePixelRatio: 2,
       width: width * 2,
       height: width * 2,
@@ -54,36 +50,41 @@ export function Globe({
       markers: markers || [],
       onRender: (state) => {
         if (!pointerInteracting.current) {
-          phi += 0.005;
+          phi += 0.005
         }
-        state.phi = phi + r.get();
-        state.width = width * 2;
-        state.height = width * 2;
+        state.phi = phi + r.get()
+        state.width = width * 2
+        state.height = width * 2
       },
-      onPointerDown: (e: PointerEvent) => {
-        if (canvasRef.current) {
-            pointerInteracting.current =
-            e.clientX - pointerInteractionMovement.current;
+      onPointerDown: (e) => {
+        pointerInteracting.current =
+          e.clientX - pointerInteractionMovement.current;
+        if(canvasRef.current) {
             canvasRef.current.style.cursor = 'grabbing';
         }
       },
-      onPointerUp: (e: PointerEvent, coords: [number, number] | null) => {
-        if (canvasRef.current) {
-            pointerInteracting.current = null;
-            canvasRef.current.style.cursor = 'grab';
+      onPointerUp: (e, coords) => {
+        if (
+          Math.abs(pointerInteractionMovement.current) < 5 &&
+          coords &&
+          onGlobeClick
+        ) {
+          onGlobeClick(coords[0], coords[1]);
         }
-        if (coords && onGlobeClick && Math.abs(pointerInteractionMovement.current) < 5) {
-            onGlobeClick(coords[0], coords[1]);
+
+        pointerInteracting.current = null;
+        if(canvasRef.current) {
+            canvasRef.current.style.cursor = 'grab';
         }
       },
       onPointerOut: () => {
-          if(canvasRef.current) {
-            pointerInteracting.current = null;
+        pointerInteracting.current = null;
+        if(canvasRef.current) {
             canvasRef.current.style.cursor = 'grab';
-          }
+        }
       },
-      onPointerMove: (e: PointerEvent) => {
-        if (pointerInteracting.current !== null && canvasRef.current) {
+      onPointerMove: (e) => {
+        if (pointerInteracting.current !== null) {
           const delta = e.clientX - pointerInteracting.current;
           pointerInteractionMovement.current = delta;
           api.start({
@@ -93,12 +94,12 @@ export function Globe({
       },
     });
 
-    setTimeout(() => (canvasRef.current!.style.opacity = '1'));
+    setTimeout(() => canvasRef.current && (canvasRef.current.style.opacity = '1'))
 
     return () => {
-      globe.destroy();
-      window.removeEventListener('resize', onResize);
-    };
+        globeRef.current?.destroy();
+        window.removeEventListener('resize', onResize);
+    }
   }, [api, markers, onGlobeClick, r]);
 
   return (

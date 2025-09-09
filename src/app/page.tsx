@@ -4,7 +4,6 @@ import { SectorsSection } from '@/components/sectors-section';
 import { SolutionsToolSection } from '@/components/solutions-tool-section';
 import { SiteFooter } from '@/components/site-footer';
 import { AboutSection } from '@/components/about-section';
-import { ContactSection } from '@/components/contact-section';
 
 
 export default function Home() {
@@ -16,7 +15,6 @@ export default function Home() {
         <AboutSection />
         <SectorsSection />
         <SolutionsToolSection />
-        <ContactSection />
       </main>
       <SiteFooter />
     </div>

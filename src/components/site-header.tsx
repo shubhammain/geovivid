@@ -2,9 +2,9 @@
 import Link from 'next/link';
 import { LogoIcon } from './logo-icon';
 import { Button } from './ui/button';
+import { ContactDialog } from './contact-dialog';
 
 export function SiteHeader() {
-
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 max-w-screen-2xl items-center">
@@ -21,9 +21,7 @@ export function SiteHeader() {
           <Button asChild variant="ghost">
             <a href="#solutions-tool">Solutions AI</a>
           </Button>
-          <Button asChild>
-            <a href="#contact">Contact Us</a>
-          </Button>
+          <ContactDialog />
         </div>
       </div>
     </header>
