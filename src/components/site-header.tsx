@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { LogoIcon } from './logo-icon';
 import { Button } from './ui/button';
 import { ContactDialog } from './contact-dialog';
+import { ThemeToggle } from './theme-toggle';
 
 export function SiteHeader() {
   return (
@@ -22,6 +23,7 @@ export function SiteHeader() {
             <a href="#solutions-tool">Solutions AI</a>
           </Button>
           <ContactDialog />
+          <ThemeToggle />
         </div>
       </div>
     </header>

@@ -1,6 +1,6 @@
 'use client';
 import { useState, useTransition, useCallback, useEffect, useMemo } from 'react';
-import { GlobeWithPolygons, type PolygonFeature } from './globe';
+import dynamic from 'next/dynamic';
 import { getGisDataAction } from '@/app/actions';
 import {
   Sheet,
@@ -13,7 +13,25 @@ import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { ScrollArea } from './ui/scroll-area';
-import { Loader2, Link as LinkIcon, AlertCircle } from 'lucide-react';
+import {
+  Loader2,
+  Link as LinkIcon,
+  AlertCircle,
+  Settings,
+  Globe as GlobeIcon,
+  Play,
+  Pause,
+} from 'lucide-react';
+import { Label } from './ui/label';
+import { Switch } from './ui/switch';
+import { RadioGroup, RadioGroupItem } from './ui/radio-group';
+import type { PolygonFeature } from './globe';
+
+const Globe = dynamic(() => import('./globe').then(m => m.Globe), {
+  ssr: false,
+  loading: () => <div className="absolute inset-0 mx-auto aspect-square h-full max-h-[1000px] max-w-[1000px] bg-background/50 animate-pulse rounded-full" />,
+});
+
 
 type GisDataResult = {
   country: string;
@@ -25,16 +43,22 @@ type GisDataResult = {
   }[];
 };
 
+export type GlobeStyle = 'day' | 'dark' | 'satellite';
+
 export function GlobeCta() {
   const [isPending, startTransition] = useTransition();
   const [result, setResult] = useState<GisDataResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isSheetOpen, setSheetOpen] = useState(false);
+  const [isSettingsOpen, setSettingsOpen] = useState(false);
   const [clickedCountry, setClickedCountry] = useState<string | null>(null);
   const [isHovering, setHovering] = useState(false);
   const [countryPolygons, setCountryPolygons] = useState<PolygonFeature[]>([]);
   const [highlightedFeature, setHighlightedFeature] = useState<PolygonFeature | null>(null);
 
+  // Globe settings
+  const [globeStyle, setGlobeStyle] = useState<GlobeStyle>('dark');
+  const [autoRotate, setAutoRotate] = useState(true);
 
   useEffect(() => {
     fetch(
@@ -42,7 +66,7 @@ export function GlobeCta() {
     )
       .then(res => res.json())
       .then(data => {
-         const features = data.features as PolygonFeature[];
+        const features = data.features as PolygonFeature[];
         setCountryPolygons(features);
       });
   }, []);
@@ -54,7 +78,7 @@ export function GlobeCta() {
     setClickedCountry(countryName);
     setHighlightedFeature({ ...feature, fillColor: 'rgba(44, 222, 182, 0.4)', altitude: 0.015 });
     setSheetOpen(true);
-    
+
     startTransition(async () => {
       if (countryName) {
         const res = await getGisDataAction({ country: countryName });
@@ -64,46 +88,58 @@ export function GlobeCta() {
           setResult(res.data);
         }
       } else {
-         setError('Could not identify the country. Please try a different location.');
+        setError('Could not identify the country. Please try a different location.');
       }
     });
   }, []);
 
   const polygonsWithHighlight = useMemo(() => {
-     if (!highlightedFeature) return countryPolygons;
-     const featureId = highlightedFeature.properties?.ISO_A3;
-     return countryPolygons.map(f => 
-       f.properties?.ISO_A3 === featureId ? highlightedFeature : f
-     );
+    if (!highlightedFeature) return countryPolygons;
+    const featureId = highlightedFeature.properties?.ISO_A3;
+    return countryPolygons.map(f =>
+      f.properties?.ISO_A3 === featureId ? highlightedFeature : f
+    );
   }, [countryPolygons, highlightedFeature]);
 
 
   return (
     <>
-      <div 
+      <div
         className="absolute inset-0 mx-auto aspect-square h-full max-h-[1000px] max-w-[1000px] cursor-pointer"
         onMouseEnter={() => setHovering(true)}
         onMouseLeave={() => setHovering(false)}
       >
-        <GlobeWithPolygons 
-            onClick={handleCountryClick}
-            polygons={polygonsWithHighlight} 
+        <Globe
+          onClick={handleCountryClick}
+          polygons={polygonsWithHighlight}
+          globeStyle={globeStyle}
+          autoRotate={autoRotate}
         />
         <div
-          className={`pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-300 ${
-            isHovering ? 'opacity-100' : 'opacity-0'
-          }`}
+          className={`pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-300 ${isHovering ? 'opacity-100' : 'opacity-0'
+            }`}
         >
           <div className="rounded-lg bg-background/50 px-4 py-2 text-center text-foreground backdrop-blur-sm">
             <p>Click on a country to explore open GIS data.</p>
           </div>
         </div>
+        <Button
+          variant="outline"
+          size="icon"
+          className="absolute bottom-4 right-4 z-10 rounded-full"
+          onClick={() => setSettingsOpen(true)}
+        >
+          <Settings className="h-5 w-5" />
+          <span className="sr-only">Globe Settings</span>
+        </Button>
       </div>
+
+      {/* Data Results Sheet */}
       <Sheet open={isSheetOpen} onOpenChange={(isOpen) => {
-          setSheetOpen(isOpen);
-          if (!isOpen) {
-            setHighlightedFeature(null);
-          }
+        setSheetOpen(isOpen);
+        if (!isOpen) {
+          setHighlightedFeature(null);
+        }
       }}>
         <SheetContent className="w-full sm:max-w-lg">
           <ScrollArea className="h-full pr-6">
@@ -137,8 +173,8 @@ export function GlobeCta() {
                   {result.dataSources.map((source, index) => (
                     <div key={index} className="rounded-lg border bg-card/50 p-4 transition-all hover:shadow-md">
                       <div className="flex items-start justify-between">
-                         <h3 className="font-semibold text-foreground pr-2">{source.name}</h3>
-                         <Badge variant="secondary" className="whitespace-nowrap flex-shrink-0">{source.category}</Badge>
+                        <h3 className="font-semibold text-foreground pr-2">{source.name}</h3>
+                        <Badge variant="secondary" className="whitespace-nowrap flex-shrink-0">{source.category}</Badge>
                       </div>
                       <p className="mt-2 text-sm text-muted-foreground">{source.description}</p>
                       <Button asChild size="sm" variant="link" className="px-0 mt-2">
@@ -153,6 +189,59 @@ export function GlobeCta() {
               )}
             </div>
           </ScrollArea>
+        </SheetContent>
+      </Sheet>
+
+      {/* Settings Sheet */}
+      <Sheet open={isSettingsOpen} onOpenChange={setSettingsOpen}>
+        <SheetContent side="left" className="w-full sm:max-w-xs">
+          <SheetHeader className="text-left">
+            <SheetTitle className="text-2xl">
+              Globe Settings
+            </SheetTitle>
+            <SheetDescription>
+              Customize the appearance and behavior of the globe.
+            </SheetDescription>
+          </SheetHeader>
+          <div className="space-y-8 py-6">
+            <div className="space-y-4">
+              <Label className="flex items-center gap-2 font-semibold">
+                <GlobeIcon className="h-5 w-5" />
+                Map Style
+              </Label>
+              <RadioGroup
+                value={globeStyle}
+                onValueChange={(value: string) => setGlobeStyle(value as GlobeStyle)}
+              >
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="day" id="day" />
+                  <Label htmlFor="day">Day</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="dark" id="dark" />
+                  <Label htmlFor="dark">Dark</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="satellite" id="satellite" />
+                  <Label htmlFor="satellite">Satellite</Label>
+                </div>
+              </RadioGroup>
+            </div>
+            <div className="space-y-4">
+              <Label className="flex items-center gap-2 font-semibold">
+                {autoRotate ? <Play className="h-5 w-5" /> : <Pause className="h-5 w-5" />}
+                Auto-Rotation
+              </Label>
+              <div className="flex items-center space-x-2">
+                <Switch
+                  id="auto-rotate"
+                  checked={autoRotate}
+                  onCheckedChange={setAutoRotate}
+                />
+                <Label htmlFor="auto-rotate">{autoRotate ? 'Enabled' : 'Disabled'}</Label>
+              </div>
+            </div>
+          </div>
         </SheetContent>
       </Sheet>
     </>
