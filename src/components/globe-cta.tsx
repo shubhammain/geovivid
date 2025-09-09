@@ -21,12 +21,14 @@ import {
   Globe as GlobeIcon,
   Play,
   Pause,
+  Search,
 } from 'lucide-react';
 import { Label } from './ui/label';
 import { Switch } from './ui/switch';
 import { RadioGroup, RadioGroupItem } from './ui/radio-group';
 import type { PolygonFeature } from './globe';
 import { useTheme } from 'next-themes';
+import { Input } from './ui/input';
 
 const Globe = dynamic(() => import('./globe').then(m => m.Globe), {
   ssr: false,
@@ -34,14 +36,16 @@ const Globe = dynamic(() => import('./globe').then(m => m.Globe), {
 });
 
 
+type GisDataSource = {
+  name: string;
+  description: string;
+  url: string;
+  category: string;
+};
+
 type GisDataResult = {
   country: string;
-  dataSources: {
-    name: string;
-    description: string;
-    url: string;
-    category: string;
-  }[];
+  dataSources: GisDataSource[];
 };
 
 export type GlobeStyle = 'day' | 'dark' | 'satellite';
@@ -57,6 +61,7 @@ export function GlobeCta() {
   const [countryPolygons, setCountryPolygons] = useState<PolygonFeature[]>([]);
   const [highlightedFeature, setHighlightedFeature] = useState<PolygonFeature | null>(null);
   const { theme } = useTheme();
+  const [searchQuery, setSearchQuery] = useState('');
 
   // Globe settings
   const [globeStyle, setGlobeStyle] = useState<GlobeStyle>('dark');
@@ -85,6 +90,7 @@ export function GlobeCta() {
     const countryName = feature.properties?.ADMIN;
     setError(null);
     setResult(null);
+    setSearchQuery('');
     setClickedCountry(countryName);
     setHighlightedFeature({ ...feature, fillColor: 'rgba(44, 222, 182, 0.4)', altitude: 0.015 });
     setSheetOpen(true);
@@ -110,6 +116,15 @@ export function GlobeCta() {
       f.properties?.ISO_A3 === featureId ? highlightedFeature : f
     );
   }, [countryPolygons, highlightedFeature]);
+
+  const filteredDataSources = useMemo(() => {
+    if (!result) return [];
+    return result.dataSources.filter(source => 
+      source.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      source.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      source.category.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }, [result, searchQuery]);
 
 
   return (
@@ -164,6 +179,21 @@ export function GlobeCta() {
               )}
               {result && <SheetDescription>Showing top open data sources for {result.country}.</SheetDescription>}
             </SheetHeader>
+
+            <div className="sticky top-0 bg-background/95 py-4 backdrop-blur-sm z-10">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  type="search"
+                  placeholder="Search datasets..."
+                  className="pl-10"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  disabled={isPending || !result}
+                />
+              </div>
+            </div>
+
             <div className="py-6">
               {isPending && (
                 <div className="flex flex-col items-center justify-center gap-4 py-12">
@@ -180,21 +210,27 @@ export function GlobeCta() {
               )}
               {result && (
                 <div className="space-y-6">
-                  {result.dataSources.map((source, index) => (
-                    <div key={index} className="rounded-lg border bg-card/50 p-4 transition-all hover:shadow-md">
-                      <div className="flex items-start justify-between">
-                        <h3 className="font-semibold text-foreground pr-2">{source.name}</h3>
-                        <Badge variant="secondary" className="whitespace-nowrap flex-shrink-0">{source.category}</Badge>
+                  {filteredDataSources.length > 0 ? (
+                    filteredDataSources.map((source, index) => (
+                      <div key={index} className="rounded-lg border bg-card/50 p-4 transition-all hover:shadow-md">
+                        <div className="flex items-start justify-between">
+                          <h3 className="font-semibold text-foreground pr-2">{source.name}</h3>
+                          <Badge variant="secondary" className="whitespace-nowrap flex-shrink-0">{source.category}</Badge>
+                        </div>
+                        <p className="mt-2 text-sm text-muted-foreground">{source.description}</p>
+                        <Button asChild size="sm" variant="link" className="px-0 mt-2">
+                          <a href={source.url} target="_blank" rel="noopener noreferrer">
+                            <LinkIcon className="mr-2 h-4 w-4" />
+                            Visit Source
+                          </a>
+                        </Button>
                       </div>
-                      <p className="mt-2 text-sm text-muted-foreground">{source.description}</p>
-                      <Button asChild size="sm" variant="link" className="px-0 mt-2">
-                        <a href={source.url} target="_blank" rel="noopener noreferrer">
-                          <LinkIcon className="mr-2 h-4 w-4" />
-                          Visit Source
-                        </a>
-                      </Button>
+                    ))
+                  ) : (
+                    <div className="text-center py-12 text-muted-foreground">
+                        <p>No results found for "{searchQuery}".</p>
                     </div>
-                  ))}
+                  )}
                 </div>
               )}
             </div>
