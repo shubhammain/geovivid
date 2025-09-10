@@ -2,7 +2,7 @@
 
 import { getSolutionDetails, GetSolutionDetailsInput } from '@/ai/flows/get-solution-details';
 import { getGisData, GetGisDataInput } from '@/ai/flows/get-gis-data';
-import { getShapefile, GetShapefileInput } from '@/ai/flows/get-shapefile';
+import { getVectorData, GetVectorDataInput } from '@/ai/flows/get-vector-data';
 import { z } from 'zod';
 import { Resend } from 'resend';
 
@@ -14,7 +14,7 @@ export async function getSolutionDetailsAction(input: GetSolutionDetailsInput) {
     return { data };
   } catch (e: any) {
     console.error(e);
-    return { error: e.message || 'An unknown error occurred while finding a solution.' };
+    return { error: e.message || 'An unknown error occurred while find a solution.' };
   }
 }
 
@@ -28,14 +28,14 @@ export async function getGisDataAction(input: GetGisDataInput) {
     }
 }
 
-export async function getShapefileAction(input: GetShapefileInput) {
+export async function getVectorDataAction(input: GetVectorDataInput) {
     try {
-        const data = await getShapefile(input);
+        const data = await getVectorData(input);
         return { data };
     } catch (e: any)
     {
         console.error(e);
-        return { error: e.message || 'An unknown error occurred while fetching the shapefile.' };
+        return { error: e.message || 'An unknown error occurred while fetching the data.' };
     }
 }
 

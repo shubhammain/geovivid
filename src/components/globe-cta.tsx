@@ -1,7 +1,7 @@
 'use client';
 import { useState, useTransition, useCallback, useEffect, useMemo, useRef } from 'react';
 import dynamic from 'next/dynamic';
-import { getGisDataAction, getShapefileAction } from '@/app/actions';
+import { getGisDataAction, getVectorDataAction } from '@/app/actions';
 import {
   Sheet,
   SheetContent,
@@ -23,7 +23,7 @@ import {
   Pause,
   Search,
   Download,
-  FileCode,
+  ExternalLink,
 } from 'lucide-react';
 import { Label } from './ui/label';
 import { Switch } from './ui/switch';
@@ -51,7 +51,7 @@ type GisDataResult = {
   dataSources: GisDataSource[];
 };
 
-type ShapefileResult = {
+type VectorDataResult = {
   description: string;
   downloadUrl: string;
   format: string;
@@ -62,7 +62,7 @@ export type GlobeStyle = 'day' | 'dark' | 'satellite';
 
 export function GlobeCta() {
   const [isDataPending, startDataTransition] = useTransition();
-  const [isShapefilePending, startShapefileTransition] = useTransition();
+  const [isVectorDataPending, startVectorDataTransition] = useTransition();
   const [result, setResult] = useState<GisDataResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isSheetOpen, setSheetOpen] = useState(false);
@@ -73,10 +73,12 @@ export function GlobeCta() {
   const [highlightedFeature, setHighlightedFeature] = useState<PolygonFeature | null>(null);
   const { theme } = useTheme();
   const [searchQuery, setSearchQuery] = useState('');
-  const [shapefileQuery, setShapefileQuery] = useState('building footprints');
-  const [shapefileResult, setShapefileResult] = useState<ShapefileResult | null>(null);
-  const [shapefileError, setShapefileError] = useState<string | null>(null);
-  const shapefileInputRef = useRef<HTMLInputElement>(null);
+  
+  // State for Advanced Fetch
+  const [dataTypeQuery, setDataTypeQuery] = useState('building footprints');
+  const [cityQuery, setCityQuery] = useState('');
+  const [vectorDataResult, setVectorDataResult] = useState<VectorDataResult | null>(null);
+  const [vectorDataError, setVectorDataError] = useState<string | null>(null);
 
   // Globe settings
   const [globeStyle, setGlobeStyle] = useState<GlobeStyle>('dark');
@@ -104,9 +106,10 @@ export function GlobeCta() {
     const countryName = feature.properties?.ADMIN;
     setError(null);
     setResult(null);
-    setShapefileResult(null);
-    setShapefileError(null);
+    setVectorDataResult(null);
+    setVectorDataError(null);
     setSearchQuery('');
+    setCityQuery('');
     setClickedCountry(countryName);
     setHighlightedFeature({ ...feature, fillColor: 'rgba(44, 222, 182, 0.4)', altitude: 0.015 });
     setSheetOpen(true);
@@ -125,20 +128,20 @@ export function GlobeCta() {
     });
   }, []);
 
-  const handleFetchShapefile = useCallback(() => {
-    if (!clickedCountry || !shapefileQuery) return;
-    setShapefileResult(null);
-    setShapefileError(null);
+  const handleFetchVectorData = useCallback(() => {
+    if (!clickedCountry || !dataTypeQuery) return;
+    setVectorDataResult(null);
+    setVectorDataError(null);
 
-    startShapefileTransition(async () => {
-      const res = await getShapefileAction({ country: clickedCountry, dataType: shapefileQuery });
+    startVectorDataTransition(async () => {
+      const res = await getVectorDataAction({ country: clickedCountry, dataType: dataTypeQuery, city: cityQuery });
       if (res.error) {
-        setShapefileError(res.error);
+        setVectorDataError(res.error);
       } else if (res.data) {
-        setShapefileResult(res.data);
+        setVectorDataResult(res.data);
       }
     });
-  }, [clickedCountry, shapefileQuery]);
+  }, [clickedCountry, dataTypeQuery, cityQuery]);
 
   const polygonsWithHighlight = useMemo(() => {
     if (!highlightedFeature) return countryPolygons;
@@ -212,52 +215,60 @@ export function GlobeCta() {
 
             {/* Advanced Fetch Section */}
             <div className="my-6">
-              <h3 className="font-semibold text-lg mb-3">Advanced Data Fetch</h3>
+              <h3 className="font-semibold text-lg mb-3">Vector Data Query Builder</h3>
               <div className="space-y-4 rounded-lg border bg-card/50 p-4">
                  <div className="space-y-2">
-                    <Label htmlFor="shapefile-query">Describe the data you need</Label>
-                    <div className="flex gap-2">
-                        <Input
-                            id="shapefile-query"
-                            ref={shapefileInputRef}
-                            value={shapefileQuery}
-                            onChange={(e) => setShapefileQuery(e.target.value)}
-                            placeholder="e.g., building footprints"
-                            disabled={isShapefilePending}
-                        />
-                        <Button onClick={handleFetchShapefile} disabled={isShapefilePending || !shapefileQuery}>
-                            {isShapefilePending ? <Loader2 className="animate-spin" /> : <Search />}
-                            <span className="sr-only sm:not-sr-only sm:ml-2">Fetch</span>
-                        </Button>
-                    </div>
+                    <Label htmlFor="data-type-query">Describe the data you need</Label>
+                    <Input
+                        id="data-type-query"
+                        value={dataTypeQuery}
+                        onChange={(e) => setDataTypeQuery(e.target.value)}
+                        placeholder="e.g., building footprints, POIs"
+                        disabled={isVectorDataPending}
+                    />
+                 </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="city-query">City / Area (Optional)</Label>
+                    <Input
+                        id="city-query"
+                        value={cityQuery}
+                        onChange={(e) => setCityQuery(e.target.value)}
+                        placeholder="e.g., Paris, New York City"
+                        disabled={isVectorDataPending}
+                    />
                  </div>
 
-                {isShapefilePending && (
+                <Button onClick={handleFetchVectorData} disabled={isVectorDataPending || !dataTypeQuery} className="w-full">
+                    {isVectorDataPending ? <Loader2 className="animate-spin" /> : <Search />}
+                    <span className="ml-2">Find Vector Data</span>
+                </Button>
+
+                {isVectorDataPending && (
                     <div className="flex items-center justify-center gap-2 py-4 text-muted-foreground">
                         <Loader2 className="h-5 w-5 animate-spin" />
-                        <p>Searching for direct download link...</p>
+                        <p>Searching for data source...</p>
                     </div>
                 )}
 
-                {shapefileError && (
+                {vectorDataError && (
                     <Alert variant="destructive">
                         <AlertCircle className="h-4 w-4" />
                         <AlertTitle>Error</AlertTitle>
-                        <AlertDescription>{shapefileError}</AlertDescription>
+                        <AlertDescription>{vectorDataError}</AlertDescription>
                     </Alert>
                 )}
 
-                {shapefileResult && (
+                {vectorDataResult && (
                     <div className="space-y-3 rounded-md bg-muted/50 p-4">
                         <div className="flex items-start justify-between">
-                            <h4 className="font-semibold text-foreground pr-2">{shapefileResult.source}</h4>
-                            <Badge variant="secondary">{shapefileResult.format}</Badge>
+                            <h4 className="font-semibold text-foreground pr-2">{vectorDataResult.source}</h4>
+                            <Badge variant="secondary">{vectorDataResult.format}</Badge>
                         </div>
-                        <p className="text-sm text-muted-foreground">{shapefileResult.description}</p>
+                        <p className="text-sm text-muted-foreground">{vectorDataResult.description}</p>
                         <Button asChild>
-                            <a href={shapefileResult.downloadUrl} target="_blank" rel="noopener noreferrer">
-                                <Download className="mr-2 h-4 w-4" />
-                                Download File
+                            <a href={vectorDataResult.downloadUrl} target="_blank" rel="noopener noreferrer">
+                                {vectorDataResult.format === 'Overpass Query' ? <ExternalLink className="mr-2 h-4 w-4" /> : <Download className="mr-2 h-4 w-4" />}
+                                {vectorDataResult.format === 'Overpass Query' ? 'Open Query Builder' : 'Download File'}
                             </a>
                         </Button>
                     </div>
