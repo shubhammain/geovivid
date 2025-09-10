@@ -17,6 +17,9 @@ export function SiteHeader() {
             <a href="#about">About</a>
           </Button>
           <Button asChild variant="ghost">
+            <a href="#sectors">Sectors</a>
+          </Button>
+          <Button asChild variant="ghost">
             <a href="#solutions-tool">Solutions AI</a>
           </Button>
           <ContactDialog />
@@ -25,3 +28,4 @@ export function SiteHeader() {
       </div>
     </header>
   );
+}
