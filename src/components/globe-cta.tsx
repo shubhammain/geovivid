@@ -1,7 +1,7 @@
 'use client';
 import { useState, useTransition, useCallback, useEffect, useMemo, useRef } from 'react';
 import dynamic from 'next/dynamic';
-import { getGisDataAction, getVectorDataAction } from '@/app/actions';
+import { getGisDataAction, getVectorDataAction, getCitiesAction } from '@/app/actions';
 import {
   Sheet,
   SheetContent,
@@ -24,6 +24,8 @@ import {
   Search,
   Download,
   ExternalLink,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import { Label } from './ui/label';
 import { Switch } from './ui/switch';
@@ -32,6 +34,15 @@ import type { PolygonFeature } from './globe';
 import { useTheme } from 'next-themes';
 import { Input } from './ui/input';
 import { Separator } from './ui/separator';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
+
 
 const Globe = dynamic(() => import('./globe').then(m => m.Globe), {
   ssr: false,
@@ -63,6 +74,7 @@ export type GlobeStyle = 'day' | 'dark' | 'satellite';
 export function GlobeCta() {
   const [isDataPending, startDataTransition] = useTransition();
   const [isVectorDataPending, startVectorDataTransition] = useTransition();
+  const [isCitiesPending, startCitiesTransition] = useTransition();
   const [result, setResult] = useState<GisDataResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isSheetOpen, setSheetOpen] = useState(false);
@@ -79,6 +91,8 @@ export function GlobeCta() {
   const [cityQuery, setCityQuery] = useState('');
   const [vectorDataResult, setVectorDataResult] = useState<VectorDataResult | null>(null);
   const [vectorDataError, setVectorDataError] = useState<string | null>(null);
+  const [isQueryBuilderOpen, setQueryBuilderOpen] = useState(true);
+  const [cities, setCities] = useState<string[]>([]);
 
   // Globe settings
   const [globeStyle, setGlobeStyle] = useState<GlobeStyle>('dark');
@@ -110,6 +124,7 @@ export function GlobeCta() {
     setVectorDataError(null);
     setSearchQuery('');
     setCityQuery('');
+    setCities([]);
     setClickedCountry(countryName);
     setHighlightedFeature({ ...feature, fillColor: 'rgba(44, 222, 182, 0.4)', altitude: 0.015 });
     setSheetOpen(true);
@@ -126,6 +141,15 @@ export function GlobeCta() {
         setError('Could not identify the country. Please try a different location.');
       }
     });
+
+    startCitiesTransition(async () => {
+        if (countryName) {
+            const res = await getCitiesAction({ country: countryName });
+            if (res.data?.cities) {
+                setCities(res.data.cities);
+            }
+        }
+    });
   }, []);
 
   const handleFetchVectorData = useCallback(() => {
@@ -134,7 +158,8 @@ export function GlobeCta() {
     setVectorDataError(null);
 
     startVectorDataTransition(async () => {
-      const res = await getVectorDataAction({ country: clickedCountry, dataType: dataTypeQuery, city: cityQuery });
+      const finalCityQuery = cityQuery === 'worldwide' ? '' : cityQuery;
+      const res = await getVectorDataAction({ country: clickedCountry, dataType: dataTypeQuery, city: finalCityQuery });
       if (res.error) {
         setVectorDataError(res.error);
       } else if (res.data) {
@@ -214,67 +239,86 @@ export function GlobeCta() {
             </SheetHeader>
 
             {/* Advanced Fetch Section */}
-            <div className="my-6">
-              <h3 className="font-semibold text-lg mb-3">Vector Data Query Builder</h3>
-              <div className="space-y-4 rounded-lg border bg-card/50 p-4">
-                 <div className="space-y-2">
-                    <Label htmlFor="data-type-query">Describe the data you need</Label>
-                    <Input
-                        id="data-type-query"
-                        value={dataTypeQuery}
-                        onChange={(e) => setDataTypeQuery(e.target.value)}
-                        placeholder="e.g., building footprints, POIs"
-                        disabled={isVectorDataPending}
-                    />
-                 </div>
-                 <div className="space-y-2">
-                    <Label htmlFor="city-query">City / Area (Optional)</Label>
-                    <Input
-                        id="city-query"
-                        value={cityQuery}
-                        onChange={(e) => setCityQuery(e.target.value)}
-                        placeholder="e.g., Paris, New York City"
-                        disabled={isVectorDataPending}
-                    />
-                 </div>
-
-                <Button onClick={handleFetchVectorData} disabled={isVectorDataPending || !dataTypeQuery} className="w-full">
-                    {isVectorDataPending ? <Loader2 className="animate-spin" /> : <Search />}
-                    <span className="ml-2">Find Vector Data</span>
-                </Button>
-
-                {isVectorDataPending && (
-                    <div className="flex items-center justify-center gap-2 py-4 text-muted-foreground">
-                        <Loader2 className="h-5 w-5 animate-spin" />
-                        <p>Searching for data source...</p>
-                    </div>
-                )}
-
-                {vectorDataError && (
-                    <Alert variant="destructive">
-                        <AlertCircle className="h-4 w-4" />
-                        <AlertTitle>Error</AlertTitle>
-                        <AlertDescription>{vectorDataError}</AlertDescription>
-                    </Alert>
-                )}
-
-                {vectorDataResult && (
-                    <div className="space-y-3 rounded-md bg-muted/50 p-4">
-                        <div className="flex items-start justify-between">
-                            <h4 className="font-semibold text-foreground pr-2">{vectorDataResult.source}</h4>
-                            <Badge variant="secondary">{vectorDataResult.format}</Badge>
-                        </div>
-                        <p className="text-sm text-muted-foreground">{vectorDataResult.description}</p>
-                        <Button asChild>
-                            <a href={vectorDataResult.downloadUrl} target="_blank" rel="noopener noreferrer">
-                                {vectorDataResult.format === 'Overpass Query' ? <ExternalLink className="mr-2 h-4 w-4" /> : <Download className="mr-2 h-4 w-4" />}
-                                {vectorDataResult.format === 'Overpass Query' ? 'Open Query Builder' : 'Download File'}
-                            </a>
-                        </Button>
-                    </div>
-                )}
+            <Collapsible open={isQueryBuilderOpen} onOpenChange={setQueryBuilderOpen} className="my-6">
+              <div className='flex items-center justify-between'>
+                <h3 className="font-semibold text-lg">Vector Data Query Builder</h3>
+                <CollapsibleTrigger asChild>
+                  <Button variant="ghost" size="icon">
+                    {isQueryBuilderOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                    <span className="sr-only">Toggle Query Builder</span>
+                  </Button>
+                </CollapsibleTrigger>
               </div>
-            </div>
+              <CollapsibleContent>
+                <div className="space-y-4 rounded-lg border bg-card/50 p-4 mt-2">
+                   <div className="space-y-2">
+                      <Label htmlFor="data-type-query">Describe the data you need</Label>
+                      <Input
+                          id="data-type-query"
+                          value={dataTypeQuery}
+                          onChange={(e) => setDataTypeQuery(e.target.value)}
+                          placeholder="e.g., building footprints, POIs"
+                          disabled={isVectorDataPending}
+                      />
+                   </div>
+                   <div className="space-y-2">
+                      <Label htmlFor="city-query">City / Area</Label>
+                      <Select 
+                        value={cityQuery}
+                        onValueChange={setCityQuery}
+                        disabled={isCitiesPending || cities.length === 0}
+                      >
+                        <SelectTrigger id="city-query">
+                          <SelectValue placeholder={isCitiesPending ? "Loading cities..." : "Select a city"} />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="worldwide">Worldwide / Any</SelectItem>
+                          {cities.map(city => (
+                            <SelectItem key={city} value={city}>{city}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                   </div>
+
+                  <Button onClick={handleFetchVectorData} disabled={isVectorDataPending || !dataTypeQuery} className="w-full">
+                      {isVectorDataPending ? <Loader2 className="animate-spin" /> : <Search />}
+                      <span className="ml-2">Find Vector Data</span>
+                  </Button>
+
+                  {isVectorDataPending && (
+                      <div className="flex items-center justify-center gap-2 py-4 text-muted-foreground">
+                          <Loader2 className="h-5 w-5 animate-spin" />
+                          <p>Searching for data source...</p>
+                      </div>
+                  )}
+
+                  {vectorDataError && (
+                      <Alert variant="destructive">
+                          <AlertCircle className="h-4 w-4" />
+                          <AlertTitle>Error</AlertTitle>
+                          <AlertDescription>{vectorDataError}</AlertDescription>
+                      </Alert>
+                  )}
+
+                  {vectorDataResult && (
+                      <div className="space-y-3 rounded-md bg-muted/50 p-4">
+                          <div className="flex items-start justify-between">
+                              <h4 className="font-semibold text-foreground pr-2">{vectorDataResult.source}</h4>
+                              <Badge variant="secondary">{vectorDataResult.format}</Badge>
+                          </div>
+                          <p className="text-sm text-muted-foreground">{vectorDataResult.description}</p>
+                          <Button asChild>
+                              <a href={vectorDataResult.downloadUrl} target="_blank" rel="noopener noreferrer">
+                                  {vectorDataResult.format === 'Overpass Query' ? <ExternalLink className="mr-2 h-4 w-4" /> : <Download className="mr-2 h-4 w-4" />}
+                                  {vectorDataResult.format === 'Overpass Query' ? 'Open Query Builder' : 'Download File'}
+                              </a>
+                          </Button>
+                      </div>
+                  )}
+                </div>
+              </CollapsibleContent>
+            </Collapsible>
+
 
             <Separator className="my-6" />
 

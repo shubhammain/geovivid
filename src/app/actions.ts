@@ -3,6 +3,7 @@
 import { getSolutionDetails, GetSolutionDetailsInput } from '@/ai/flows/get-solution-details';
 import { getGisData, GetGisDataInput } from '@/ai/flows/get-gis-data';
 import { getVectorData, GetVectorDataInput } from '@/ai/flows/get-vector-data';
+import { getCities, GetCitiesInput } from '@/ai/flows/get-cities';
 import { z } from 'zod';
 import { Resend } from 'resend';
 
@@ -39,6 +40,16 @@ export async function getVectorDataAction(input: GetVectorDataInput) {
     }
 }
 
+export async function getCitiesAction(input: GetCitiesInput) {
+    try {
+        const data = await getCities(input);
+        return { data };
+    } catch (e: any)
+    {
+        console.error(e);
+        return { error: e.message || 'An unknown error occurred while fetching cities.' };
+    }
+}
 
 const contactSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
