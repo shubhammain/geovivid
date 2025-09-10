@@ -26,19 +26,19 @@ export function SectorsSection() {
               data into actionable intelligence.
             </p>
           </div>
-          <div className="mt-16 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+          <div className="mt-16 grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             {sectors.map((sector) => (
               <Card
                 key={sector.title}
-                className="group flex cursor-pointer flex-col overflow-hidden bg-card transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/10"
+                className="group flex cursor-pointer flex-col overflow-hidden bg-card transition-all duration-300 hover:-translate-y-2 hover:shadow-xl hover:shadow-primary/20"
                 onClick={() => handleSectorClick(sector)}
               >
                 <CardHeader>
                   <div className="flex items-center gap-4">
-                    <sector.icon className="h-6 w-6 shrink-0 text-primary" />
+                    <sector.icon className="h-8 w-8 shrink-0 text-primary transition-transform duration-300 group-hover:scale-110" />
                     <CardTitle className="text-lg text-foreground">{sector.title}</CardTitle>
                   </div>
-                  <CardDescription className="pt-2 text-sm text-muted-foreground">
+                  <CardDescription className="pt-4 text-sm text-muted-foreground">
                     {sector.description}
                   </CardDescription>
                 </CardHeader>
